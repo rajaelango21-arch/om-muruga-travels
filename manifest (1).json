@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "OM MURUGA TRAVELS Booking",
+  "short_name": "OMT Booking",
+  "description": "OM MURUGA TRAVELS taxi booking app",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff9df",
+  "theme_color": "#c90000",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
