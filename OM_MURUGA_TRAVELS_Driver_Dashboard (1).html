@@ -67,6 +67,39 @@ document.getElementById("logout").addEventListener("click",async()=>{
  await client.auth.signOut();
  window.location.href="OM_MURUGA_TRAVELS_Driver_Login.html";
 });
-</script>
+</script>// DRIVER LIVE GPS LOCATION
+statusBtn.addEventListener("click", async () => {
+  if (!statusBtn.classList.contains("on")) return;
+
+  if (!navigator.geolocation) {
+    alert("GPS not supported");
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(async (position) => {
+    const { data: { user } } = await client.auth.getUser();
+
+    if (!user) return;
+
+    const { error } = await client
+      .from("drivers")
+      .update({
+        latitude: position.coords.latitude,
+        longitude: position.coords.longitude,
+        location_updated_at: new Date().toISOString()
+      })
+      .eq("user_id", user.id);
+
+    if (error) {
+      alert("Location update failed: " + error.message);
+    } else {
+      alert("Driver GPS Location Updated!");
+    }
+  }, (error) => {
+    alert("GPS Permission Allow செய்யுங்கள்");
+  }, {
+    enableHighAccuracy: true
+  });
+});
 </body>
 </html>
