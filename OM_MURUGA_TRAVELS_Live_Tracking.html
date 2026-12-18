@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OM MURUGA TRAVELS - Live Tracking</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:18px;background:#fff8e5;font-family:Arial,sans-serif;color:#252525}
+.card{max-width:520px;margin:20px auto;background:white;padding:22px;border-radius:18px;box-shadow:0 4px 18px #0002}
+h1{text-align:center;color:#a71919;font-size:25px}
+h2{color:#a71919}
+p{text-align:center;line-height:1.6}
+label{display:block;font-weight:bold;margin:16px 0 7px}
+input{width:100%;padding:14px;border:1px solid #bbb;border-radius:10px;font-size:17px}
+button{width:100%;padding:15px;margin-top:18px;border:0;border-radius:12px;background:#16833b;color:white;font-size:18px;font-weight:bold}
+#status{padding:12px;background:#fff3cd;border-radius:10px;line-height:1.5;margin-top:15px}
+iframe{width:100%;height:350px;border:0;border-radius:12px;margin-top:15px}
+small{display:block;text-align:center;margin-top:20px;color:#666}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>🙏 OM MURUGA TRAVELS</h1>
+<h2 style="text-align:center">🚕 Driver Live Tracking</h2>
+<p>உங்கள் பயணத்தின் ஓட்டுநர் இருப்பிடத்தை இங்கே பார்க்கலாம்.</p>
+
+<label>Booking ID</label>
+<input id="bookingId" placeholder="உங்கள் Booking ID">
+
+<label>Booking Mobile Number</label>
+<input id="phone" type="tel" inputmode="numeric" maxlength="10" placeholder="10 இலக்க Mobile Number">
+
+<button id="trackBtn">📍 Track My Ride</button>
+
+<div id="status">Booking ID மற்றும் Mobile Number உள்ளிட்டு Track அழுத்துங்கள்.</div>
+
+<iframe id="map" title="Driver Location Map" src="about:blank" loading="lazy"></iframe>
+
+<small>24×7 Support: 9159703458<br>OM MURUGA TRAVELS 🙏</small>
+</div>
+
+<script>
+const SUPABASE_URL="https://qlczdkjlqjzdrsjocljq.supabase.co";
+const SUPABASE_KEY="sb_publishable_4KAFm3COHyuaAbT5lCJobA_9FdDD2Sm";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let timer=null;
+
+async function updateLocation(){
+ const bookingId=document.getElementById("bookingId").value.trim();
+ const phone=document.getElementById("phone").value.trim();
+ const status=document.getElementById("status");
+
+ if(!bookingId||!phone){
+  status.textContent="Booking ID மற்றும் Mobile Number உள்ளிடுங்கள்.";
+  return;
+ }
+
+ status.textContent="Driver Location தேடப்படுகிறது...";
+
+ try{
+  const {data,error}=await db.rpc("get_customer_driver_location",{
+   p_booking_id:bookingId,
+   p_phone:phone
+  });
+
+  if(error) throw error;
+
+  if(!data||data.length===0){
+   status.textContent="இப்போது Driver Location கிடைக்கவில்லை. Driver Online ஆனதும் மீண்டும் முயற்சிக்கவும்.";
+   return;
+  }
+
+  const lat=Number(data[0].latitude);
+  const lng=Number(data[0].longitude);
+
+  if(!Number.isFinite(lat)||!Number.isFinite(lng)){
+   status.textContent="Location தகவல் சரியாக இல்லை.";
+   return;
+  }
+
+  document.getElementById("map").src=
+   "https://maps.google.com/maps?q="+lat+","+lng+"&z=16&output=embed";
+
+  status.textContent="✅ Driver Location புதுப்பிக்கப்பட்டது: "+
+   new Date(data[0].updated_at).toLocaleTimeString("en-IN");
+
+ }catch(error){
+  status.textContent="Location Error: "+error.message;
+ }
+}
+
+document.getElementById("trackBtn").addEventListener("click",async()=>{
+ if(timer) clearInterval(timer);
+ await updateLocation();
+ timer=setInterval(updateLocation,10000);
+});
+</script>
+</body>
+</html>
