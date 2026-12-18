@@ -68,7 +68,7 @@ document.getElementById("logout").addEventListener("click",async()=>{
  window.location.href="OM_MURUGA_TRAVELS_Driver_Login.html";
 });
 </script>// DRIVER LIVE GPS LOCATION
-statusBtn.addEventListener("click", async () => {
+statusBtn.addEventListener("click",()=>{
   if (!statusBtn.classList.contains("on")) return;
 
   if (!navigator.geolocation) {
