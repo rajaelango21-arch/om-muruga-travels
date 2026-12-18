@@ -68,7 +68,65 @@ document.getElementById("logout").addEventListener("click",async()=>{
  window.location.href="OM_MURUGA_TRAVELS_Driver_Login.html";
 });
 </script>// DRIVER LIVE GPS LOCATION
-statusBtn.addEventListener("click",()=>{
+const statusBtn = document.getElementById("statusBtn");
+const statusText = document.getElementById("statusText");
+const statusHint = document.getElementById("statusHint");
+
+let driverId = null;
+let online = false;
+
+async function loadDriverStatus() {
+  const { data: { session } } = await client.auth.getSession();
+  if (!session) return;
+
+  const { data, error } = await client
+    .from("drivers")
+    .select("id,is_available")
+    .eq("user_id", session.user.id)
+    .maybeSingle();
+
+  if (error || !data) {
+    alert("Driver விவரம் கிடைக்கவில்லை. " + (error?.message || ""));
+    return;
+  }
+
+  driverId = data.id;
+  online = data.is_available;
+  renderStatus();
+}
+
+function renderStatus() {
+  statusBtn.classList.toggle("on", online);
+  statusBtn.textContent = online ? "Go Offline" : "Go Online";
+  statusText.textContent = online ? "Online" : "Offline";
+  statusHint.textContent = online
+    ? "பயணங்களுக்கு கிடைக்கிறார்"
+    : "தற்போது பயணங்களுக்கு கிடைக்கவில்லை";
+}
+
+statusBtn.addEventListener("click", async () => {
+  if (!driverId) return;
+
+  statusBtn.disabled = true;
+  const next = !online;
+
+  const { error } = await client
+    .from("drivers")
+    .update({ is_available: next })
+    .eq("id", driverId);
+
+  statusBtn.disabled = false;
+
+  if (error) {
+    alert("சேமிக்க முடியவில்லை: " + error.message);
+    return;
+  }
+
+  online = next;
+  renderStatus();
+});
+
+loadDriverStatus();
   if (!statusBtn.classList.contains("on")) return;
 
   if (!navigator.geolocation) {
