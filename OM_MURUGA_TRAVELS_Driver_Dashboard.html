@@ -53,7 +53,61 @@ const client = window.supabase.createClient(
  if(error || !data.session){window.location.href="OM_MURUGA_TRAVELS_Driver_Login.html";}
 })();
 const statusBtn=document.getElementById("statusBtn");
-statusBtn.addEventListener("click",()=>{
+const statusBtn=document.getElementById("statusBtn");
+const statusText=document.getElementById("statusText");
+const statusHint=document.getElementById("statusHint");
+let driverUserId=null;
+let online=false;
+
+function renderStatus(){
+ statusBtn.classList.toggle("on",online);
+ statusBtn.textContent=online?"Go Offline":"Go Online";
+ statusText.textContent=online?"Online":"Offline";
+ statusHint.textContent=online?"பயணங்களுக்கு கிடைக்கிறார்":"தற்போது பயணங்களுக்கு கிடைக்கவில்லை";
+}
+
+async function loadDriverStatus(){
+ statusBtn.disabled=true;
+ const {data:{session},error:sessionError}=await client.auth.getSession();
+ if(sessionError || !session){
+  window.location.href="OM_MURUGA_TRAVELS_Driver_Login.html";
+  return;
+ }
+ driverUserId=session.user.id;
+ const {data,error}=await client.from("drivers")
+  .select("is_available")
+  .eq("user_id",driverUserId)
+  .maybeSingle();
+ statusBtn.disabled=false;
+ if(error || !data){
+  alert("Driver விவரம் கிடைக்கவில்லை: "+(error?.message || "user_id பொருந்தவில்லை"));
+  return;
+ }
+ online=!!data.is_available;
+ renderStatus();
+}
+
+statusBtn.addEventListener("click",async()=>{
+ if(!driverUserId) return;
+ const next=!online;
+ statusBtn.disabled=true;
+ statusBtn.textContent="Saving...";
+ const {data,error}=await client.from("drivers")
+  .update({is_available:next})
+  .eq("user_id",driverUserId)
+  .select("is_available")
+  .maybeSingle();
+ statusBtn.disabled=false;
+ if(error || !data){
+  renderStatus();
+  alert("சேமிக்க முடியவில்லை: "+(error?.message || "Update அனுமதி இல்லை"));
+  return;
+ }
+ online=!!data.is_available;
+ renderStatus();
+});
+
+loadDriverStatus();
  const online=statusBtn.classList.toggle("on");
  statusBtn.textContent=online?"Go Offline":"Go Online";
  document.getElementById("statusText").textContent=online?"Online":"Offline";
