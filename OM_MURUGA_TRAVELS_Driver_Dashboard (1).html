@@ -66,7 +66,58 @@ statusBtn.addEventListener("click",()=>{
 document.getElementById("logout").addEventListener("click",async()=>{
  await client.auth.signOut();
  window.location.href="OM_MURUGA_TRAVELS_Driver_Login.html";
-});
+});async function loadNewBookings() {
+  const list = document.getElementById("bookingsList");
+  if (!list) return;
+
+  list.textContent = "Booking தேடுகிறது...";
+
+  const { data, error } = await client
+    .from("bookings")
+    .select("*")
+    .eq("status", "pending")
+    .order("created_at", { ascending: false })
+    .limit(20);
+
+  if (error) {
+    list.textContent = "Booking Error: " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    list.textContent = "புதிய Booking இல்லை.";
+    return;
+  }
+
+  list.className = "";
+
+  data.forEach(b => {
+    const card = document.createElement("div");
+    card.className = "booking-card";
+
+    const details = [
+      "Booking: " + (b.booking_id || b.id),
+      "Customer: " + (b.customer_name || "-"),
+      "Phone: " + (b.phone || b.customer_phone || "-"),
+      "Pickup: " + (b.pickup_location || "-"),
+      "Drop: " + (b.drop_location || "-"),
+      "Date: " + (b.pickup_date || b.booking_date || "-"),
+      "Time: " + (b.pickup_time || b.booking_time || "-"),
+      "Passengers: " + (b.passengers ?? "-"),
+      "Status: " + (b.status || "-")
+    ];
+
+    details.forEach(value => {
+      const line = document.createElement("p");
+      line.textContent = value;
+      card.appendChild(line);
+    });
+
+    list.appendChild(card);
+  });
+}
+
+loadNewBookings();
 </script>// DRIVER LIVE GPS LOCATION
 const statusBtn = document.getElementById("statusBtn");
 const statusText = document.getElementById("statusText");
