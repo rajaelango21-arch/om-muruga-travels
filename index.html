@@ -173,6 +173,9 @@ form.addEventListener("submit",async e=>{
   const tripLabel = out ? (journeyType === "twoway" ? "Outstation Two-way Taxi" : "Outstation One-way Taxi") : "Local Taxi";
   const detail = out ? `Outstation ${journeyType === "twoway" ? "Two-way" : "One-way"}: ${km} KM${journeyType === "twoway" ? ` × 2 = ${billableKm} KM` : ""} × ₹${rate} + Driver Bata ₹500; Toll Charges: Extra; Parking Charges: Extra; Other State Permit: Extra` : `${selected ? selected.dataset.label : "5 Hours / 50 KM"}; Extra KM ₹12; Extra Hour ₹200`;
   const payload = {
+    
+booking_id: code,
+
     customer_name: $("name").value.trim(), phone: phone, customer_phone: phone,
     service: tripLabel, vehicle: "Swift Dzire 4 Seater", pickup_location: $("pickup").value.trim(),
     drop_location: $("drop").value.trim(), booking_date: $("date").value, pickup_date: $("date").value,
