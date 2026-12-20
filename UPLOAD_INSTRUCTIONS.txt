@@ -1,0 +1,19 @@
+OM MURUGA TRAVELS – DRIVER APP INSTALL FILES
+
+Upload these two files to the ROOT of the GitHub repository:
+1. OM_MURUGA_TRAVELS_Driver_App.html
+2. driver-manifest.json
+
+Do not delete or replace:
+- OM_MURUGA_TRAVELS_Driver_Dashboard_Notification_Update.html
+- sw.js
+- icon-192.png
+- icon-512.png
+
+After GitHub Pages updates, open:
+https://rajaelango21-arch.github.io/om-muruga-travels/OM_MURUGA_TRAVELS_Driver_App.html
+
+This launcher opens the existing driver dashboard inside the installable PWA shell.
+Important: Current booking alerts still depend on the dashboard being active/open.
+This does NOT yet provide true background push notifications while the phone is locked.
+That requires a separate push subscription and server-side push sender.
