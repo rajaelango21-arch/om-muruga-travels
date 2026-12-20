@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#c90000">
+<title>OM MURUGA TRAVELS – Booking & Tracking</title>
+<style>
+:root{--red:#c90000;--deep:#8f1010;--gold:#ffd34d;--ink:#18243a;--muted:#5c6678}
+*{box-sizing:border-box}body{margin:0;background:#fff8df;color:var(--ink);font-family:Arial,"Noto Sans Tamil",sans-serif}
+.hero{background:linear-gradient(135deg,#a80000,#e02b16 58%,#ffbd28);color:white;text-align:center;padding:24px 14px 28px}
+.hero .murugan{font-size:48px}.hero h1{font-size:clamp(23px,6vw,34px);margin:8px 0}.hero p{margin:6px auto;line-height:1.6;font-weight:650}
+.wrap{max-width:760px;margin:auto;padding:14px}.card{background:white;border:2px solid #ffe18a;border-radius:22px;overflow:hidden;margin:0 0 16px;box-shadow:0 7px 22px #7c4b1810}
+.heading{background:var(--red);color:white;padding:16px;text-align:center;font-size:20px;font-weight:800}
+form,.inside{padding:18px}.field{margin-bottom:17px}.field label,.group-label{display:block;font-size:17px;font-weight:750;margin-bottom:8px}
+input,select,textarea{width:100%;font:17px Arial,"Noto Sans Tamil",sans-serif;color:var(--ink);background:#f7fbff;border:2px solid #cbd8e8;border-radius:15px;padding:14px;min-height:52px}
+textarea{min-height:86px}.packages{display:grid;gap:10px}.package{display:flex;align-items:center;gap:10px;border:2px solid #e5e7eb;border-radius:14px;padding:13px;font-weight:700}.package input{width:20px;min-height:20px;height:20px;padding:0}
+.fare{background:#fff7dc;border:2px solid #ffda69;border-radius:16px;padding:15px;margin:16px 0}.amount{font-size:30px;font-weight:850;color:var(--deep);margin:5px 0}.small{font-size:14px;line-height:1.55;color:var(--muted)}
+button{width:100%;border:0;border-radius:16px;background:var(--red);color:white;padding:16px;font-size:19px;font-weight:850;cursor:pointer}button:disabled{opacity:.6}
+.notice{display:none;margin-top:12px;padding:13px;border-radius:12px;background:#edf6ff;white-space:pre-wrap;line-height:1.55;overflow-wrap:anywhere}
+footer{text-align:center;background:var(--red);color:white;padding:20px;line-height:1.7;font-weight:700}footer a{color:#ffe65b;text-decoration:none}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="hero">
+<div class="murugan">🙏 🛕 🚘</div>
+<h1>OM MURUGA TRAVELS</h1>
+<p>Lord Murugan • Swift Dzire • 4 Seater</p>
+<p>உங்கள் பயணமே எங்கள் முன்னுரிமை.<br>பாதுகாப்பான பயணம், அன்பான சேவை! ❤️</p>
+<p>Welcome to OM MURUGA TRAVELS 🙏</p>
+</header>
+<main class="wrap">
+<section class="card">
+<div class="heading">📍 பயண விவரங்கள் / Trip Details</div>
+<form id="bookingForm">
+<div class="field"><label for="trip">🚘 பயண வகை / Trip Type</label>
+<select id="trip"><option value="local">Chennai Local</option><option value="outstation">Outstation</option></select></div>
+<div id="localFields">
+<div class="field"><span class="group-label">Local Package</span><div class="packages">
+<label class="package"><input type="radio" name="package" value="1500" data-label="5 Hours / 50 KM" checked>5 Hours / 50 KM – ₹1,500</label>
+<label class="package"><input type="radio" name="package" value="2800" data-label="10 Hours / 100 KM">10 Hours / 100 KM – ₹2,800</label>
+<label class="package"><input type="radio" name="package" value="3500" data-label="12 Hours / 150 KM">12 Hours / 150 KM – ₹3,500</label>
+</div></div></div>
+<div id="outstationFields" hidden>
+<div class="field"><label for="journeyType">பயண முறை / Journey Type</label><select id="journeyType"><option value="oneway">One-way – ₹20 / KM</option><option value="twoway">Two-way – ₹17 / KM</option></select></div>
+<div class="field"><label for="km">🛣️ ஒரு வழி தூரம் / One-way Distance (KM)</label><input id="km" type="number" min="1" step="1" inputmode="numeric" placeholder="Enter one-way kilometres"></div>
+</div>
+<div class="field"><label for="name">👤 பெயர் / Name</label><input id="name" required maxlength="100" placeholder="Enter your name"></div>
+<div class="field"><label for="phone">📞 மொபைல் / Phone</label><input id="phone" type="tel" required inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number"></div>
+<div class="field"><label for="passengers">பயணிகள் / Passengers</label><select id="passengers"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+<div class="field"><label for="date">தேதி / Date</label><input id="date" type="date" required></div>
+<div class="field"><label for="time">நேரம் / Time</label><input id="time" type="time" required></div>
+<div class="field"><label for="pickup">Pickup Location</label><input id="pickup" required placeholder="Pickup location"></div>
+<div class="field"><label for="drop">Drop Location</label><input id="drop" required placeholder="Drop location"></div>
+<div class="field"><label for="notes">கூடுதல் தகவல் / Notes</label><textarea id="notes" placeholder="Optional"></textarea></div>
+<section class="fare" aria-live="polite"><strong id="fareTitle">Local Package Fare</strong><div class="amount" id="fareAmount">₹1,500</div><div class="small" id="fareInfo">Extra KM ₹12 • Extra Hour ₹200. Toll, parking and applicable permit charges extra.</div></section>
+<button id="submitBtn" type="submit">BOOK YOUR RIDE</button><div id="notice" class="notice" role="status"></div>
+</form></section>
+<section class="card"><div class="heading">📍 Booking Tracking / பயண நிலை</div><div class="inside">
+<p>Booking செய்த பிறகு கிடைத்த Booking ID, Mobile Number, Tracking Code உள்ளிடுங்கள்.</p>
+<div class="field"><label for="trackBookingId">Booking ID</label><input id="trackBookingId" placeholder="OMT-XXXXXXXX"></div>
+<div class="field"><label for="trackPhone">Mobile Number</label><input id="trackPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number"></div>
+<div class="field"><label for="trackCode">Tracking Code</label><input id="trackCode" placeholder="Tracking Code"></div>
+<button id="trackBtn" type="button">TRACK MY BOOKING</button><div id="trackResult" class="notice" aria-live="polite"></div>
+</div></section>
+</main>
+<footer>🎧 24×7 Booking Support<br><a href="tel:+919159703458">Call 9159703458</a>　|　<a href="https://wa.me/919159703458">WhatsApp</a><br>OM MURUGA TRAVELS</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL="https://qlczdkjlqjzdrsjocljq.supabase.co";
+const SUPABASE_KEY="sb_publishable_4KAFm3COHyuaAbT5lCJobA_9FdDD2Sm";
+const $=id=>document.getElementById(id);
+let db=null;
+try{if(window.supabase)db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)}catch(e){console.error(e)}
+const money=n=>"₹"+Math.round(n).toLocaleString("en-IN");
+function updateFare(){
+ const out=$("trip").value==="outstation";
+ $("localFields").hidden=out;$("outstationFields").hidden=!out;
+ if(out){
+  const km=Math.max(0,Number($("km").value||0)),two=$("journeyType").value==="twoway",rate=two?17:20,total=km*(two?2:1)*rate+500;
+  $("fareTitle").textContent=two?"Outstation Two-way Estimate":"Outstation One-way Estimate";
+  $("fareAmount").textContent=money(total);
+  $("fareInfo").textContent=`${two?"Two-way":"One-way"}: ${km} KM${two?" × 2":""} × ₹${rate} + Driver Bata ₹500. Toll, parking and applicable permit charges extra.`;
+ }else{
+  const p=document.querySelector('input[name="package"]:checked');
+  $("fareTitle").textContent="Local Package Fare";$("fareAmount").textContent=money(Number(p?p.value:1500));
+  $("fareInfo").textContent=(p?p.dataset.label:"5 Hours / 50 KM")+" • Extra KM ₹12 • Extra Hour ₹200. Toll, parking and applicable permit charges extra.";
+ }
+}
+["trip","journeyType","km"].forEach(id=>$(id).addEventListener("input",updateFare));
+document.querySelectorAll('input[name="package"]').forEach(x=>x.addEventListener("change",updateFare));
+$("date").min=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);updateFare();
+function newTrackingCode(){return crypto.randomUUID()}
+$("bookingForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const out=$("trip").value==="outstation",km=Number($("km").value||0),phone=$("phone").value.trim();
+ if(out&&(!Number.isFinite(km)||km<1)){alert("Please enter outstation kilometres.");return}
+ if(!/^[0-9]{10}$/.test(phone)){alert("Enter a valid 10-digit mobile number.");return}
+ const p=document.querySelector('input[name="package"]:checked'),two=$("journeyType").value==="twoway",rate=two?17:20;
+ const fare=out?km*(two?2:1)*rate+500:Number(p?p.value:1500);
+ const code="OMT-"+Date.now().toString(36).toUpperCase(),trackingCode=newTrackingCode();
+ const tripLabel=out?(two?"Outstation Two-way Taxi":"Outstation One-way Taxi"):"Local Taxi";
+ const detail=out?`Outstation ${two?"Two-way":"One-way"}: ${km} KM${two?" × 2":""} × ₹${rate} + Driver Bata ₹500; Toll, parking, applicable permit extra`:`${p?p.dataset.label:"5 Hours / 50 KM"}; Extra KM ₹12; Extra Hour ₹200`;
+ const payload={booking_id:code,tracking_code:trackingCode,customer_name:$("name").value.trim(),phone,customer_phone:phone,service:tripLabel,vehicle:"Swift Dzire 4 Seater",pickup_location:$("pickup").value.trim(),drop_location:$("drop").value.trim(),booking_date:$("date").value,pickup_date:$("date").value,booking_time:$("time").value,pickup_time:$("time").value,passengers:Number($("passengers").value),trip_type:$("trip").value,estimated_fare:fare,requirements:detail+($("notes").value.trim()?" | Notes: "+$("notes").value.trim():""),status:"pending"};
+ const btn=$("submitBtn"),note=$("notice");btn.disabled=true;btn.textContent="Submitting booking…";note.style.display="none";
+ try{
+  if(!db)throw new Error("Server connection unavailable.");
+  const {error}=await db.from("bookings").insert(payload);if(error)throw error;
+  $("trackBookingId").value=code;$("trackPhone").value=phone;$("trackCode").value=trackingCode;
+  note.style.display="block";note.textContent=`Booking submitted successfully!\nBooking ID: ${code}\nTracking Code: ${trackingCode}\nPlease save these details.`;
+  const msg=`OM MURUGA TRAVELS Booking%0ABooking ID: ${code}%0ATracking Code: ${trackingCode}%0AName: ${encodeURIComponent(payload.customer_name)}%0APhone: ${phone}%0AType: ${tripLabel}%0APickup: ${encodeURIComponent(payload.pickup_location)}%0ADrop: ${encodeURIComponent(payload.drop_location)}%0ADate/Time: ${payload.booking_date} ${payload.booking_time}%0APassengers: ${payload.passengers}%0AFare estimate: ${money(fare)}%0A${encodeURIComponent(detail)}`;
+  window.open("https://wa.me/919159703458?text="+msg,"_blank");
+  $("bookingForm").reset();updateFare();
+ }catch(err){
+  note.style.display="block";note.textContent="Booking could not be saved: "+(err.message||"Please contact us on WhatsApp.");
+  const a=document.createElement("a");a.href="https://wa.me/919159703458?text="+encodeURIComponent("OM MURUGA TRAVELS booking request. Name: "+payload.customer_name+", Phone: "+phone+", Pickup: "+payload.pickup_location+", Drop: "+payload.drop_location);a.target="_blank";a.rel="noopener";a.textContent="Send booking request by WhatsApp";note.appendChild(document.createElement("br"));note.appendChild(a);
+ }finally{btn.disabled=false;btn.textContent="BOOK YOUR RIDE"}
+});
+$("trackBtn").addEventListener("click",async()=>{
+ const id=$("trackBookingId").value.trim(),phone=$("trackPhone").value.trim(),token=$("trackCode").value.trim(),box=$("trackResult"),btn=$("trackBtn");
+ box.style.display="block";box.textContent="Checking booking status...";
+ if(!id||!/^[0-9]{10}$/.test(phone)||!token){box.textContent="Booking ID, mobile number and Tracking Code மூன்றையும் உள்ளிடுங்கள்.";return}
+ if(!db){box.textContent="Server connection unavailable. Call 9159703458.";return}
+ btn.disabled=true;
+ try{
+  const {data,error}=await db.rpc("get_booking_status",{p_tracking_code:token});if(error)throw error;
+  const row=Array.isArray(data)?data[0]:data;if(!row||!row.status){box.textContent="Booking not found. Check the details.";return}
+  const status=String(row.status).toLowerCase(),labels={pending:"Pending – Booking received",accepted:"Accepted – Driver accepted your booking",started:"Started – Your trip has started",completed:"Completed – Your trip is completed",rejected:"Rejected – Please contact support"};
+  box.textContent="Booking Status: "+(labels[status]||status);
+  const {data:loc,error:locError}=await db.rpc("get_customer_driver_location",{p_booking_id:id,p_phone:phone});
+  if(!locError&&loc){
+   const point=Array.isArray(loc)?loc[0]:loc,lat=point&&(point.latitude??point.lat),lng=point&&(point.longitude??point.lng);
+   if(lat!=null&&lng!=null){const a=document.createElement("a");a.href=`https://www.google.com/maps?q=${lat},${lng}`;a.target="_blank";a.rel="noopener";a.textContent="Open Driver Location in Google Maps";a.style.display="block";a.style.marginTop="10px";box.appendChild(document.createElement("br"));box.appendChild(a)}
+   else box.textContent+="\nDriver GPS location is not available yet.";
+  }else box.textContent+="\nDriver GPS location is not available yet.";
+ }catch(err){box.textContent="Tracking error: "+(err.message||"Please call 9159703458.")}
+ finally{btn.disabled=false}
+});
+</script>
+</body></html>
