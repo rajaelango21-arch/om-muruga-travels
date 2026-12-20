@@ -225,7 +225,23 @@ function safe(value) {
     "'": "&#39;"
   })[char]);
 }
+async function updateBooking(bookingId, action) {
+  const rpcName = action === "accept"
+    ? "accept_booking"
+    : "reject_booking";
 
+  const { data, error } = await client.rpc(rpcName, {
+    booking_uuid: bookingId
+  });
+
+  if (error) {
+    showMessage("Booking Update Error: " + error.message);
+    return;
+  }
+
+  showMessage(data || "Booking Status Updated");
+  await loadNewBookings();
+}
 async function loadNewBookings() {
   if (!driverId) return;
 
