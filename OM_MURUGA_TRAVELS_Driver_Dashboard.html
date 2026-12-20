@@ -1,11 +1,13 @@
-
 <!DOCTYPE html>
 <html lang="ta">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OM MURUGA TRAVELS - Driver Dashboard</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f1f5f9;font-family:Arial,sans-serif;color:#172033}
@@ -16,11 +18,12 @@ main{max-width:650px;margin:auto;padding:15px}
 .driver{text-align:center}
 .driver h2{margin:8px 0}
 .status{font-weight:bold;font-size:19px;margin:12px}
-button{border:0;border-radius:10px;padding:13px 18px;font-size:16px;font-weight:bold;cursor:pointer}
+button{border:0;border-radius:10px;padding:13px 18px;font-size:16px;font-weight:bold;cursor:pointer;margin:4px}
 .online{background:#16a34a;color:white}
 .offline{background:#dc2626;color:white}
 .refresh{background:#1d4ed8;color:white;width:100%}
 .logout{background:#475569;color:white;width:100%;margin-top:10px}
+.notify{background:#7c2d12;color:white;width:100%}
 .booking{border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin:12px 0}
 .booking p{margin:8px 0;line-height:1.5;overflow-wrap:anywhere}
 .map{display:inline-block;background:#2563eb;color:white;text-decoration:none;padding:10px 14px;border-radius:8px;margin-top:8px}
@@ -29,6 +32,7 @@ button{border:0;border-radius:10px;padding:13px 18px;font-size:16px;font-weight:
 #message{white-space:pre-wrap;line-height:1.5}
 </style>
 </head>
+
 <body>
 <header>
 <h2>🙏 OM MURUGA TRAVELS</h2>
@@ -41,14 +45,21 @@ button{border:0;border-radius:10px;padding:13px 18px;font-size:16px;font-weight:
 <h2>ELAYARAJA ELANGOVAN</h2>
 <div>Swift Dzire • Driver</div>
 <div id="status" class="status">Status சரிபார்க்கிறது...</div>
-<button id="statusButton" class="online" disabled>தயவுசெய்து காத்திருக்கவும்...</button>
+<button id="statusButton" class="online" disabled>காத்திருக்கவும்...</button>
 <p class="small" id="locationStatus">GPS இன்னும் தொடங்கவில்லை.</p>
+</div>
+
+<div class="card">
+<h3>🔔 Booking Push Notification</h3>
+<p>புதிய Booking அறிவிப்பு இந்த Phone-ல் வர அனுமதி கொடுக்கவும்.</p>
+<button id="enablePush" class="notify" disabled>🔔 Notification Enable செய்யவும்</button>
+<p class="small" id="pushStatus">Notification அமைப்பு தயாராகிறது...</p>
 </div>
 
 <div class="card">
 <h3>📍 Location Status</h3>
 <div id="gpsMessage">Location அனுமதிக்காக காத்திருக்கிறது.</div>
-<p class="small">Go Online செய்தால் உங்கள் GPS Location Supabase-ல் சேமிக்கப்படும். Location Permission Allow செய்ய வேண்டும்.</p>
+<p class="small">Go Online செய்தால் உங்கள் GPS Location Supabase-ல் சேமிக்கப்படும்.</p>
 </div>
 
 <div class="card">
@@ -62,10 +73,10 @@ button{border:0;border-radius:10px;padding:13px 18px;font-size:16px;font-weight:
 <button id="logout" class="logout">Logout</button>
 </div>
 </main>
-
-<script>
+  <script>
 const SUPABASE_URL = "https://qlczdkjlqjzdrsjocljq.supabase.co";
 const SUPABASE_KEY = "sb_publishable_4KAFm3COHyuaAbT5lCJobA_9FdDD2Sm";
+const ONESIGNAL_APP_ID = "cb919f86-1e4b-4150-892a-dcd0f0f352aa";
 
 const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -73,6 +84,9 @@ let driverUserId = null;
 let driverId = null;
 let online = false;
 let gpsWatchId = null;
+let refreshTimer = null;
+let loadingBookings = false;
+let oneSignalReady = false;
 
 const statusText = document.getElementById("status");
 const statusButton = document.getElementById("statusButton");
@@ -82,7 +96,7 @@ const bookingsList = document.getElementById("bookingsList");
 const message = document.getElementById("message");
 
 function showMessage(text) {
-  message.textContent = text;
+  message.textContent = text || "";
 }
 
 function renderStatus() {
@@ -110,46 +124,35 @@ function startGPS() {
 
   gpsMessage.textContent = "GPS Location பெறுகிறது...";
 
-  gpsWatchId = navigator.geolocation.watchPosition(
-    async (position) => {
-      if (!online || !driverId || !driverUserId) return;
+  gpsWatchId = navigator.geolocation.watchPosition(async position => {
+    if (!online || !driverId || !driverUserId) return;
 
-      const latitude = position.coords.latitude;
-      const longitude = position.coords.longitude;
+    const { error } = await client.from("driver_locations").upsert({
+      driver_id: driverId,
+      user_id: driverUserId,
+      latitude: position.coords.latitude,
+      longitude: position.coords.longitude,
+      accuracy: position.coords.accuracy,
+      updated_at: new Date().toISOString()
+    }, { onConflict: "driver_id" });
 
-      const { error } = await client
-        .from("driver_locations")
-        .upsert({
-          driver_id: driverId,
-          user_id: driverUserId,
-          latitude: latitude,
-          longitude: longitude,
-          accuracy: position.coords.accuracy,
-          updated_at: new Date().toISOString()
-        }, { onConflict: "driver_id" });
-
-      if (error) {
-        gpsMessage.textContent = "Location Save Error: " + error.message;
-      } else {
-        gpsMessage.textContent = "✅ உங்கள் GPS Location சேமிக்கப்பட்டது.";
-        locationStatus.textContent =
-          "Location Updated: " + latitude.toFixed(5) + ", " +
-          longitude.toFixed(5);
-      }
-    },
-    (error) => {
-      gpsMessage.textContent =
-        "GPS அனுமதி தேவை. Phone Settings / Browser-ல் Location Allow செய்யுங்கள். " +
-        error.message;
-      locationStatus.textContent = "GPS Permission தேவை.";
-      stopGPS();
-    },
-    {
-      enableHighAccuracy: true,
-      maximumAge: 5000,
-      timeout: 20000
+    if (error) {
+      gpsMessage.textContent = "Location Save Error: " + error.message;
+    } else {
+      gpsMessage.textContent = "✅ GPS Location சேமிக்கப்பட்டது.";
+      locationStatus.textContent =
+        "Location Updated: " +
+        position.coords.latitude.toFixed(5) + ", " +
+        position.coords.longitude.toFixed(5);
     }
-  );
+  }, error => {
+    gpsMessage.textContent = "GPS Permission தேவை: " + error.message;
+    stopGPS();
+  }, {
+    enableHighAccuracy: true,
+    maximumAge: 5000,
+    timeout: 20000
+  });
 }
 
 async function loadDriver() {
@@ -165,12 +168,13 @@ async function loadDriver() {
 
   const { data, error } = await client
     .from("drivers")
-    .select("id, name, is_available")
+    .select("id,name,is_available")
     .eq("user_id", driverUserId)
     .maybeSingle();
 
   if (error || !data) {
-    showMessage("Driver விவரம் கிடைக்கவில்லை: " + (error?.message || "Driver பதிவு இல்லை"));
+    showMessage("Driver விவரம் கிடைக்கவில்லை: " +
+      (error ? error.message : "Driver பதிவு இல்லை"));
     statusButton.disabled = true;
     return false;
   }
@@ -188,18 +192,17 @@ async function changeStatus() {
   if (!driverId) return;
 
   statusButton.disabled = true;
-  const nextStatus = !online;
 
   const { data, error } = await client
     .from("drivers")
-    .update({ is_available: nextStatus })
+    .update({ is_available: !online })
     .eq("id", driverId)
     .select("is_available")
     .maybeSingle();
 
   if (error || !data) {
-    showMessage("Status சேமிக்க முடியவில்லை: " +
-      (error?.message || "Update அனுமதி இல்லை. Supabase Policy சரிபார்க்கவும்."));
+    showMessage("Status Error: " +
+      (error ? error.message : "Update செய்ய முடியவில்லை"));
     statusButton.disabled = false;
     return;
   }
@@ -217,14 +220,15 @@ async function changeStatus() {
 }
 
 function safe(value) {
-  return String(value ?? "-").replace(/[&<>"']/g, (char) => ({
+  return String(value ?? "-").replace(/[&<>"']/g, c => ({
     "&": "&amp;",
     "<": "&lt;",
     ">": "&gt;",
     '"': "&quot;",
     "'": "&#39;"
-  })[char]);
+  })[c]);
 }
+
 async function updateBooking(bookingId, action) {
   const rpcName = action === "accept"
     ? "accept_booking"
@@ -242,46 +246,48 @@ async function updateBooking(bookingId, action) {
   showMessage(data || "Booking Status Updated");
   await loadNewBookings();
 }
-async function loadNewBookings() {
-  if (!driverId) return;
 
+async function loadNewBookings() {
+  if (!driverId || loadingBookings) return;
+
+  loadingBookings = true;
   bookingsList.textContent = "Booking தேடுகிறது...";
 
-  const { data, error } = await client
-    .from("bookings")
-    .select("*")
-    .or("status.eq.pending,assigned_driver_id.eq." + driverId)
-    .order("created_at", { ascending: false })
-    .limit(30);
+  try {
+    const { data, error } = await client
+      .from("bookings")
+      .select("*")
+      .or("status.eq.pending,assigned_driver_id.eq." + driverId)
+      .order("created_at", { ascending: false })
+      .limit(30);
 
-  if (error) {
-    bookingsList.textContent = "Booking Load Error: " + error.message;
-    return;
-  }
+    if (error) {
+      bookingsList.textContent = "Booking Load Error: " + error.message;
+      return;
+    }
 
-  if (!data || data.length === 0) {
-    bookingsList.innerHTML = '<div class="empty">இப்போது புதிய Booking இல்லை.</div>';
-    return;
-  }
+    if (!data || data.length === 0) {
+      bookingsList.innerHTML =
+        '<div class="empty">இப்போது புதிய Booking இல்லை.</div>';
+      return;
+    }
 
-  bookingsList.innerHTML = data.map((b) => {
-    const pickup = b.pickup_location || "-";
-    const drop = b.drop_location || "-";
-    const phone = b.customer_phone || b.phone || "";
-    const mapUrl = "https://www.google.com/maps/search/?api=1&query=" +
-      encodeURIComponent(pickup);
+    bookingsList.innerHTML = data.map(b => {
+      const pickup = b.pickup_location || "-";
+      const mapUrl =
+        "https://www.google.com/maps/search/?api=1&query=" +
+        encodeURIComponent(pickup);
 
-    return `
+      const phone = b.customer_phone || b.phone || "";
+
+      return `
       <div class="booking">
         <p><b>Booking ID:</b> ${safe(b.booking_id || b.id)}</p>
         <p><b>Customer:</b> ${safe(b.customer_name)}</p>
-        <p><b>Phone:</b> ${
-          phone
-            ? `<a href="tel:${safe(phone)}">${safe(phone)}</a>`
-            : "-"
-        }</p>
+        <p><b>Phone:</b> ${phone
+          ? `<a href="tel:${safe(phone)}">${safe(phone)}</a>` : "-"}</p>
         <p><b>Pickup:</b> ${safe(pickup)}</p>
-        <p><b>Drop:</b> ${safe(drop)}</p>
+        <p><b>Drop:</b> ${safe(b.drop_location)}</p>
         <p><b>Date:</b> ${safe(b.pickup_date || b.booking_date)}</p>
         <p><b>Time:</b> ${safe(b.pickup_time || b.booking_time)}</p>
         <p><b>Passengers:</b> ${safe(b.passengers)}</p>
@@ -290,36 +296,122 @@ async function loadNewBookings() {
         <p><b>Estimated Fare:</b> ₹${safe(b.estimated_fare)}</p>
         <p><b>Status:</b> ${safe(b.status)}</p>
         ${b.status === "pending" ? `
-<div class="actions">
-  <button onclick="updateBooking('${safe(b.id)}', 'accept')">
-    ✅ Accept Booking
-  </button>
-  <button onclick="updateBooking('${safe(b.id)}', 'reject')">
-    ❌ Reject Booking
-  </button>
-</div>
-` : ""}
-        <a class="map" href="${mapUrl}" target="_blank" rel="noopener">📍 Open Pickup in Google Maps</a>
-      </div>
-    `;
-  }).join("");
+          <div class="actions">
+            <button onclick="updateBooking('${safe(b.id)}','accept')">
+              ✅ Accept Booking
+            </button>
+            <button onclick="updateBooking('${safe(b.id)}','reject')">
+              ❌ Reject Booking
+            </button>
+          </div>` : ""}
+        <a class="map" href="${mapUrl}" target="_blank" rel="noopener">
+          📍 Open Pickup in Google Maps
+        </a>
+      </div>`;
+    }).join("");
+
+  } finally {
+    loadingBookings = false;
+  }
+}
+  </script>
+  <script>
+async function setupOneSignal() {
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+
+  window.OneSignalDeferred.push(async function(OneSignal) {
+    try {
+      await OneSignal.init({
+        appId: ONESIGNAL_APP_ID,
+        serviceWorkerPath: "OneSignalSDKWorker.js",
+        serviceWorkerParam: {
+          scope: "/om-muruga-travels/"
+        }
+      });
+
+      oneSignalReady = true;
+      document.getElementById("enablePush").disabled = false;
+      document.getElementById("pushStatus").textContent =
+        "OneSignal தயாராக உள்ளது.";
+    } catch(error) {
+      document.getElementById("pushStatus").textContent =
+        "Push Setup Error: " + error.message;
+    }
+  });
+}
+
+function enableNotifications() {
+  if (!oneSignalReady || !driverUserId) {
+    document.getElementById("pushStatus").textContent =
+      "முதலில் Driver Login செய்யவும்.";
+    return;
+  }
+
+  const button = document.getElementById("enablePush");
+  const status = document.getElementById("pushStatus");
+
+  button.disabled = true;
+  status.textContent = "Notification அனுமதி கேட்கப்படுகிறது...";
+
+  window.OneSignalDeferred.push(async function(OneSignal) {
+    try {
+      await OneSignal.login(driverUserId);
+      await OneSignal.Notifications.requestPermission();
+
+      if (OneSignal.User?.PushSubscription?.optIn) {
+        await OneSignal.User.PushSubscription.optIn();
+      }
+
+      const enabled =
+        OneSignal.User?.PushSubscription?.optedIn;
+
+      status.textContent = enabled
+        ? "✅ இந்த Phone-ல் Notification அனுமதி கிடைத்தது."
+        : "Notification அனுமதியை Allow செய்யவும்.";
+
+    } catch(error) {
+      status.textContent = "Notification Error: " + error.message;
+    }
+
+    button.disabled = false;
+  });
+}
+
+function startBookingRefresh() {
+  if (refreshTimer) clearInterval(refreshTimer);
+
+  refreshTimer = setInterval(() => {
+    if (driverId) loadNewBookings();
+  }, 15000);
 }
 
 statusButton.addEventListener("click", changeStatus);
 
-document.getElementById("refreshButton").addEventListener("click", loadNewBookings);
+document.getElementById("refreshButton")
+  .addEventListener("click", loadNewBookings);
+
+document.getElementById("enablePush")
+  .addEventListener("click", enableNotifications);
 
 document.getElementById("logout").addEventListener("click", async () => {
   stopGPS();
+
+  if (refreshTimer) clearInterval(refreshTimer);
+
   await client.auth.signOut();
-  window.location.href = "OM_MURUGA_TRAVELS_Driver_Login.html";
+
+  window.location.href =
+    "OM_MURUGA_TRAVELS_Driver_Login.html";
 });
 
 async function startApp() {
+  setupOneSignal();
+
   const ready = await loadDriver();
 
-  if (ready && driverUserId) {
+  if (ready) {
     await loadNewBookings();
+    startBookingRefresh();
   }
 }
 
