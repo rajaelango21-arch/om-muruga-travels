@@ -289,6 +289,16 @@ async function loadNewBookings() {
         <p><b>Vehicle:</b> ${safe(b.vehicle)}</p>
         <p><b>Estimated Fare:</b> ₹${safe(b.estimated_fare)}</p>
         <p><b>Status:</b> ${safe(b.status)}</p>
+        ${b.status === "pending" ? `
+<div class="actions">
+  <button onclick="updateBooking('${safe(b.id)}', 'accept')">
+    ✅ Accept Booking
+  </button>
+  <button onclick="updateBooking('${safe(b.id)}', 'reject')">
+    ❌ Reject Booking
+  </button>
+</div>
+` : ""}
         <a class="map" href="${mapUrl}" target="_blank" rel="noopener">📍 Open Pickup in Google Maps</a>
       </div>
     `;
