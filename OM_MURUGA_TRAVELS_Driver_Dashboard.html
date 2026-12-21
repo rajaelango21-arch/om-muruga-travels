@@ -79,11 +79,16 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </main>
 
 <script>
+"use strict";
+
 const SUPABASE_URL = "https://qlczdkjlqjzdrsjocljq.supabase.co";
 const SUPABASE_KEY = "sb_publishable_4KAFm3COHyuaAbT5lCJobA_9FdDD2Sm";
 const ONESIGNAL_APP_ID = "cb919f86-1e4b-4150-892a-dcd0f0f352aa";
 
-const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const client = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
 let driverUserId = null;
 let driverId = null;
@@ -91,8 +96,8 @@ let online = false;
 let gpsWatchId = null;
 let refreshTimer = null;
 let loadingBookings = false;
-let oneSignalReady = false;
 let bookingActionRunning = false;
+let oneSignalReady = false;
 
 const statusText = document.getElementById("status");
 const statusButton = document.getElementById("statusButton");
@@ -101,8 +106,8 @@ const locationStatus = document.getElementById("locationStatus");
 const bookingsList = document.getElementById("bookingsList");
 const message = document.getElementById("message");
 
-function showMessage(text) {
-  message.textContent = text || "";
+function showMessage(value) {
+  message.textContent = value || "";
 }
 
 function renderStatus() {
@@ -130,35 +135,41 @@ function startGPS() {
 
   gpsMessage.textContent = "GPS Location பெறுகிறது...";
 
-  gpsWatchId = navigator.geolocation.watchPosition(async position => {
-    if (!online || !driverId || !driverUserId) return;
+  gpsWatchId = navigator.geolocation.watchPosition(
+    async position => {
+      if (!online || !driverId || !driverUserId) return;
 
-    const { error } = await client.from("driver_locations").upsert({
-      driver_id: driverId,
-      user_id: driverUserId,
-      latitude: position.coords.latitude,
-      longitude: position.coords.longitude,
-      accuracy: position.coords.accuracy,
-      updated_at: new Date().toISOString()
-    }, { onConflict: "driver_id" });
+      const { error } = await client
+        .from("driver_locations")
+        .upsert({
+          driver_id: driverId,
+          user_id: driverUserId,
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
+          accuracy: position.coords.accuracy,
+          updated_at: new Date().toISOString()
+        }, { onConflict: "driver_id" });
 
-    if (error) {
-      gpsMessage.textContent = "Location Save Error: " + error.message;
-    } else {
-      gpsMessage.textContent = "✅ GPS Location சேமிக்கப்பட்டது.";
-      locationStatus.textContent =
-        "Location Updated: " +
-        position.coords.latitude.toFixed(5) + ", " +
-        position.coords.longitude.toFixed(5);
+      if (error) {
+        gpsMessage.textContent = "Location Save Error: " + error.message;
+      } else {
+        gpsMessage.textContent = "✅ GPS Location சேமிக்கப்பட்டது.";
+        locationStatus.textContent =
+          "Location Updated: " +
+          position.coords.latitude.toFixed(5) + ", " +
+          position.coords.longitude.toFixed(5);
+      }
+    },
+    error => {
+      gpsMessage.textContent = "GPS Permission தேவை: " + error.message;
+      stopGPS();
+    },
+    {
+      enableHighAccuracy: true,
+      maximumAge: 5000,
+      timeout: 20000
     }
-  }, error => {
-    gpsMessage.textContent = "GPS Permission தேவை: " + error.message;
-    stopGPS();
-  }, {
-    enableHighAccuracy: true,
-    maximumAge: 5000,
-    timeout: 20000
-  });
+  );
 }
 
 async function loadDriver() {
@@ -179,8 +190,10 @@ async function loadDriver() {
     .maybeSingle();
 
   if (error || !data) {
-    showMessage("Driver விவரம் கிடைக்கவில்லை: " +
-      (error ? error.message : "Driver பதிவு இல்லை"));
+    showMessage(
+      "Driver விவரம் கிடைக்கவில்லை: " +
+      (error ? error.message : "Driver பதிவு இல்லை")
+    );
     statusButton.disabled = true;
     return false;
   }
@@ -207,8 +220,10 @@ async function changeStatus() {
     .maybeSingle();
 
   if (error || !data) {
-    showMessage("Status Error: " +
-      (error ? error.message : "Update செய்ய முடியவில்லை"));
+    showMessage(
+      "Status Error: " +
+      (error ? error.message : "Update செய்ய முடியவில்லை")
+    );
     statusButton.disabled = false;
     return;
   }
@@ -235,7 +250,6 @@ function safe(value) {
   })[c]);
 }
 
-
 async function updateBooking(bookingId, action, button) {
   if (!bookingId || !["accept", "reject"].includes(action)) {
     showMessage("Booking விவரம் சரியாக இல்லை.");
@@ -245,9 +259,8 @@ async function updateBooking(bookingId, action, button) {
   if (button.disabled || bookingActionRunning) return;
 
   bookingActionRunning = true;
-  button.disabled = true;
-
   const oldText = button.textContent;
+  button.disabled = true;
   button.textContent = "காத்திருக்கவும்...";
 
   showMessage(
@@ -257,16 +270,15 @@ async function updateBooking(bookingId, action, button) {
   );
 
   try {
-    const rpcName = action === "accept"
-      ? "accept_booking"
-      : "reject_booking";
+    const rpcName =
+      action === "accept" ? "accept_booking" : "reject_booking";
 
     const { data, error } = await client.rpc(rpcName, {
       booking_uuid: bookingId
     });
 
     if (error) {
-      showMessage("பிழை: " + error.message);
+      showMessage("Booking Update Error: " + error.message);
       button.disabled = false;
       button.textContent = oldText;
       return;
@@ -291,24 +303,13 @@ async function updateBooking(bookingId, action, button) {
     await loadNewBookings();
 
   } catch (err) {
-    showMessage("பிழை: " + (err.message || String(err)));
+    showMessage("Booking Error: " + (err.message || String(err)));
     button.disabled = false;
     button.textContent = oldText;
   } finally {
     bookingActionRunning = false;
   }
 }
-
-
-    if (error) {
-      showMessage("Booking Update Error: " + error.message);
-      buttons.forEach(item => item.disabled = false);
-      return;
-    }
-
-    if (data && typeof data === "object" && data.error) {
-      showMessage("Booking Update Error: " + data.error);
-      buttons.forEach(item => item.
 
 async function loadNewBookings() {
   if (!driverId || loadingBookings) return;
@@ -325,7 +326,8 @@ async function loadNewBookings() {
       .limit(30);
 
     if (error) {
-      bookingsList.textContent = "Booking Load Error: " + error.message;
+      bookingsList.textContent =
+        "Booking Load Error: " + error.message;
       return;
     }
 
@@ -342,6 +344,7 @@ async function loadNewBookings() {
         encodeURIComponent(pickup);
 
       const phone = b.customer_phone || b.phone || "";
+      const pending = b.status === "pending";
 
       return `
       <div class="booking">
@@ -359,15 +362,13 @@ async function loadNewBookings() {
         <p><b>Estimated Fare:</b> ₹${safe(b.estimated_fare)}</p>
         <p><b>Status:</b> ${safe(b.status)}</p>
 
-        ${b.status === "pending" ? `
-          <button class="accept"
-            data-action="accept"
-            data-id="${safe(b.id)}">
+        ${pending ? `
+          <button type="button" class="accept"
+            data-action="accept" data-id="${safe(b.id)}">
             ✅ Accept Booking
           </button>
-          <button class="reject"
-            data-action="reject"
-            data-id="${safe(b.id)}">
+          <button type="button" class="reject"
+            data-action="reject" data-id="${safe(b.id)}">
             ❌ Reject Booking
           </button>
         ` : ""}
@@ -378,19 +379,25 @@ async function loadNewBookings() {
       </div>`;
     }).join("");
 
+  } catch (err) {
+    bookingsList.textContent =
+      "Booking Error: " + (err.message || String(err));
   } finally {
     loadingBookings = false;
   }
 }
 
-// Accept / Reject click event
+/* Accept / Reject - தனித்தனி click செயல்பாடு */
 bookingsList.addEventListener("click", function(event) {
   const button = event.target.closest("button[data-action]");
-  if (!button) return;
+  if (!button || !bookingsList.contains(button)) return;
+
+  event.preventDefault();
+  event.stopPropagation();
 
   updateBooking(
-    button.dataset.id,
-    button.dataset.action,
+    button.getAttribute("data-id"),
+    button.getAttribute("data-action"),
     button
   );
 });
@@ -413,7 +420,7 @@ async function setupOneSignal() {
       document.getElementById("pushStatus").textContent =
         "OneSignal தயாராக உள்ளது.";
 
-    } catch(error) {
+    } catch (error) {
       document.getElementById("pushStatus").textContent =
         "Push Setup Error: " + error.message;
     }
@@ -448,7 +455,7 @@ function enableNotifications() {
         ? "✅ இந்த Phone-ல் Notification அனுமதி கிடைத்தது."
         : "Notification அனுமதியை Allow செய்யவும்.";
 
-    } catch(error) {
+    } catch (error) {
       status.textContent = "Notification Error: " + error.message;
     }
 
@@ -478,18 +485,21 @@ document.getElementById("logout").addEventListener("click", async () => {
   if (refreshTimer) clearInterval(refreshTimer);
 
   await client.auth.signOut();
-
   window.location.href = "OM_MURUGA_TRAVELS_Driver_Login.html";
 });
 
 async function startApp() {
   setupOneSignal();
 
-  const ready = await loadDriver();
+  try {
+    const ready = await loadDriver();
 
-  if (ready) {
-    await loadNewBookings();
-    startBookingRefresh();
+    if (ready) {
+      await loadNewBookings();
+      startBookingRefresh();
+    }
+  } catch (error) {
+    showMessage("App Error: " + (error.message || String(error)));
   }
 }
 
