@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ta">
 <head>
@@ -19,11 +20,14 @@ main{max-width:650px;margin:auto;padding:15px}
 .driver h2{margin:8px 0}
 .status{font-weight:bold;font-size:19px;margin:12px}
 button{border:0;border-radius:10px;padding:13px 18px;font-size:16px;font-weight:bold;cursor:pointer;margin:4px}
+button:disabled{opacity:.5;cursor:not-allowed}
 .online{background:#16a34a;color:white}
 .offline{background:#dc2626;color:white}
 .refresh{background:#1d4ed8;color:white;width:100%}
 .logout{background:#475569;color:white;width:100%;margin-top:10px}
 .notify{background:#7c2d12;color:white;width:100%}
+.accept{background:#16a34a;color:white}
+.reject{background:#dc2626;color:white}
 .booking{border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin:12px 0}
 .booking p{margin:8px 0;line-height:1.5;overflow-wrap:anywhere}
 .map{display:inline-block;background:#2563eb;color:white;text-decoration:none;padding:10px 14px;border-radius:8px;margin-top:8px}
@@ -73,7 +77,8 @@ button{border:0;border-radius:10px;padding:13px 18px;font-size:16px;font-weight:
 <button id="logout" class="logout">Logout</button>
 </div>
 </main>
-  <script>
+
+<script>
 const SUPABASE_URL = "https://qlczdkjlqjzdrsjocljq.supabase.co";
 const SUPABASE_KEY = "sb_publishable_4KAFm3COHyuaAbT5lCJobA_9FdDD2Sm";
 const ONESIGNAL_APP_ID = "cb919f86-1e4b-4150-892a-dcd0f0f352aa";
@@ -87,6 +92,7 @@ let gpsWatchId = null;
 let refreshTimer = null;
 let loadingBookings = false;
 let oneSignalReady = false;
+let bookingActionRunning = false;
 
 const statusText = document.getElementById("status");
 const statusButton = document.getElementById("statusButton");
@@ -229,22 +235,57 @@ function safe(value) {
   })[c]);
 }
 
-async function updateBooking(bookingId, action) {
-  const rpcName = action === "accept"
-    ? "accept_booking"
-    : "reject_booking";
-
-  const { data, error } = await client.rpc(rpcName, {
-    booking_uuid: bookingId
-  });
-
-  if (error) {
-    showMessage("Booking Update Error: " + error.message);
+async function updateBooking(bookingId, action, button) {
+  if (!bookingId || !["accept", "reject"].includes(action)) {
+    showMessage("Booking விவரம் சரியாக இல்லை.");
     return;
   }
 
-  showMessage(data || "Booking Status Updated");
-  await loadNewBookings();
+  if (bookingActionRunning) return;
+  bookingActionRunning = true;
+
+  const card = button.closest(".booking");
+  const buttons = card ? card.querySelectorAll("button") : [];
+
+  buttons.forEach(item => item.disabled = true);
+
+  showMessage(action === "accept"
+    ? "Booking Accept செய்கிறது... காத்திருக்கவும்."
+    : "Booking Reject செய்கிறது... காத்திருக்கவும்.");
+
+  try {
+    const rpcName = action === "accept"
+      ? "accept_booking"
+      : "reject_booking";
+
+    const { data, error } = await client.rpc(rpcName, {
+      booking_uuid: bookingId
+    });
+
+    if (error) {
+      showMessage("Booking Update Error: " + error.message);
+      buttons.forEach(item => item.disabled = false);
+      return;
+    }
+
+    if (data && typeof data === "object" && data.error) {
+      showMessage("Booking Update Error: " + data.error);
+      buttons.forEach(item => item.disabled = false);
+      return;
+    }
+
+    showMessage(action === "accept"
+      ? "✅ Booking Accept செய்யப்பட்டது."
+      : "✅ Booking Reject செய்யப்பட்டது.");
+
+    await loadNewBookings();
+
+  } catch (err) {
+    showMessage("Booking Error: " + (err.message || String(err)));
+    buttons.forEach(item => item.disabled = false);
+  } finally {
+    bookingActionRunning = false;
+  }
 }
 
 async function loadNewBookings() {
@@ -295,15 +336,20 @@ async function loadNewBookings() {
         <p><b>Vehicle:</b> ${safe(b.vehicle)}</p>
         <p><b>Estimated Fare:</b> ₹${safe(b.estimated_fare)}</p>
         <p><b>Status:</b> ${safe(b.status)}</p>
+
         ${b.status === "pending" ? `
-          <div class="actions">
-            <button onclick="updateBooking('${safe(b.id)}','accept')">
-              ✅ Accept Booking
-            </button>
-            <button onclick="updateBooking('${safe(b.id)}','reject')">
-              ❌ Reject Booking
-            </button>
-          </div>` : ""}
+          <button class="accept"
+            data-action="accept"
+            data-id="${safe(b.id)}">
+            ✅ Accept Booking
+          </button>
+          <button class="reject"
+            data-action="reject"
+            data-id="${safe(b.id)}">
+            ❌ Reject Booking
+          </button>
+        ` : ""}
+
         <a class="map" href="${mapUrl}" target="_blank" rel="noopener">
           📍 Open Pickup in Google Maps
         </a>
@@ -314,8 +360,19 @@ async function loadNewBookings() {
     loadingBookings = false;
   }
 }
-  </script>
-  <script>
+
+// Accept / Reject click event
+bookingsList.addEventListener("click", function(event) {
+  const button = event.target.closest("button[data-action]");
+  if (!button) return;
+
+  updateBooking(
+    button.dataset.id,
+    button.dataset.action,
+    button
+  );
+});
+
 async function setupOneSignal() {
   window.OneSignalDeferred = window.OneSignalDeferred || [];
 
@@ -333,6 +390,7 @@ async function setupOneSignal() {
       document.getElementById("enablePush").disabled = false;
       document.getElementById("pushStatus").textContent =
         "OneSignal தயாராக உள்ளது.";
+
     } catch(error) {
       document.getElementById("pushStatus").textContent =
         "Push Setup Error: " + error.message;
@@ -362,8 +420,7 @@ function enableNotifications() {
         await OneSignal.User.PushSubscription.optIn();
       }
 
-      const enabled =
-        OneSignal.User?.PushSubscription?.optedIn;
+      const enabled = OneSignal.User?.PushSubscription?.optedIn;
 
       status.textContent = enabled
         ? "✅ இந்த Phone-ல் Notification அனுமதி கிடைத்தது."
@@ -400,8 +457,7 @@ document.getElementById("logout").addEventListener("click", async () => {
 
   await client.auth.signOut();
 
-  window.location.href =
-    "OM_MURUGA_TRAVELS_Driver_Login.html";
+  window.location.href = "OM_MURUGA_TRAVELS_Driver_Login.html";
 });
 
 async function startApp() {
