@@ -235,23 +235,26 @@ function safe(value) {
   })[c]);
 }
 
+
 async function updateBooking(bookingId, action, button) {
   if (!bookingId || !["accept", "reject"].includes(action)) {
     showMessage("Booking விவரம் சரியாக இல்லை.");
     return;
   }
 
-  if (bookingActionRunning) return;
+  if (button.disabled || bookingActionRunning) return;
+
   bookingActionRunning = true;
+  button.disabled = true;
 
-  const card = button.closest(".booking");
-  const buttons = card ? card.querySelectorAll("button") : [];
+  const oldText = button.textContent;
+  button.textContent = "காத்திருக்கவும்...";
 
-  buttons.forEach(item => item.disabled = true);
-
-  showMessage(action === "accept"
-    ? "Booking Accept செய்கிறது... காத்திருக்கவும்."
-    : "Booking Reject செய்கிறது... காத்திருக்கவும்.");
+  showMessage(
+    action === "accept"
+      ? "Booking Accept செய்கிறது..."
+      : "Booking Reject செய்கிறது..."
+  );
 
   try {
     const rpcName = action === "accept"
@@ -263,6 +266,41 @@ async function updateBooking(bookingId, action, button) {
     });
 
     if (error) {
+      showMessage("பிழை: " + error.message);
+      button.disabled = false;
+      button.textContent = oldText;
+      return;
+    }
+
+    if (!data || (typeof data === "object" && data.error)) {
+      showMessage(
+        "Booking மாற்றப்படவில்லை: " +
+        (data?.error || "Supabase பதில் கிடைக்கவில்லை")
+      );
+      button.disabled = false;
+      button.textContent = oldText;
+      return;
+    }
+
+    showMessage(
+      action === "accept"
+        ? "✅ Booking Accept செய்யப்பட்டது!"
+        : "✅ Booking Reject செய்யப்பட்டது!"
+    );
+
+    await loadNewBookings();
+
+  } catch (err) {
+    showMessage("பிழை: " + (err.message || String(err)));
+    button.disabled = false;
+    button.textContent = oldText;
+  } finally {
+    bookingActionRunning = false;
+  }
+}
+
+
+    if (error) {
       showMessage("Booking Update Error: " + error.message);
       buttons.forEach(item => item.disabled = false);
       return;
@@ -270,23 +308,7 @@ async function updateBooking(bookingId, action, button) {
 
     if (data && typeof data === "object" && data.error) {
       showMessage("Booking Update Error: " + data.error);
-      buttons.forEach(item => item.disabled = false);
-      return;
-    }
-
-    showMessage(action === "accept"
-      ? "✅ Booking Accept செய்யப்பட்டது."
-      : "✅ Booking Reject செய்யப்பட்டது.");
-
-    await loadNewBookings();
-
-  } catch (err) {
-    showMessage("Booking Error: " + (err.message || String(err)));
-    buttons.forEach(item => item.disabled = false);
-  } finally {
-    bookingActionRunning = false;
-  }
-}
+      buttons.forEach(item => item.
 
 async function loadNewBookings() {
   if (!driverId || loadingBookings) return;
