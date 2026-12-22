@@ -6,16 +6,179 @@
 <title>OM MURUGA TRAVELS - Driver Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f1f5f9;font-family:Arial,sans-serif;color:#172033}
-header{background:#991b1b;color:white;padding:22px 16px;text-align:center}header h2{margin:0 0 7px}
-main{max-width:650px;margin:auto;padding:15px}.card{background:white;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 3px 12px #00000012}
-.driver{text-align:center}.driver h2{margin:8px 0}.status{font-weight:bold;font-size:19px;margin:12px}
-button{border:0;border-radius:10px;padding:13px 18px;font-size:16px;font-weight:bold;cursor:pointer;margin:4px}
-.online{background:#16a34a;color:white}.offline{background:#dc2626;color:white}.refresh{background:#1d4ed8;color:white;width:100%}.logout{background:#475569;color:white;width:100%;margin-top:10px}
-.notify{background:#7c2d12;color:white;width:100%}.booking{border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin:12px 0}.booking p{margin:8px 0;line-height:1.5;overflow-wrap:anywhere}
-.map{display:inline-block;background:#2563eb;color:white;text-decoration:none;padding:10px 14px;border-radius:8px;margin-top:8px}.small{color:#64748b;font-size:13px}.empty{text-align:center;padding:22px;color:#64748b}#message{white-space:pre-wrap;line-height:1.5}
-</style>
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #fff8d9;
+  font-family: Arial, sans-serif;
+  color: #172033;
+}
+
+header {
+  background: linear-gradient(135deg, #ffdf48, #ff9900, #b91c1c);
+  color: white;
+  padding: 22px 14px;
+  text-align: center;
+  border-bottom: 5px solid #ffcc00;
+  box-shadow: 0 3px 12px #7c2d1240;
+}
+
+header h2 {
+  margin: 0 0 7px;
+  font-size: 25px;
+  font-weight: 900;
+  text-shadow: 0 2px 3px #7f1d1d;
+}
+
+main {
+  max-width: 650px;
+  margin: auto;
+  padding: 10px 12px 25px;
+}
+
+.card {
+  background: linear-gradient(180deg, #fff, #fffdf2);
+  border: 2px solid #ffd43b;
+  border-radius: 19px;
+  padding: 15px;
+  margin: 12px 0;
+  box-shadow: 0 3px 10px #7c2d1220;
+}
+
+.card h3 {
+  color: #991b1b;
+}
+
+.driver {
+  text-align: center;
+  background: linear-gradient(180deg, #fff5bd, #fff);
+}
+
+.driver h2 {
+  color: #991b1b;
+}
+
+.status {
+  font-weight: 900;
+  font-size: 20px;
+  margin: 12px;
+}
+
+button {
+  border: 0;
+  border-radius: 14px;
+  padding: 13px 16px;
+  font-size: 16px;
+  font-weight: 900;
+  cursor: pointer;
+  margin: 4px;
+  box-shadow: 0 2px 5px #0002;
+}
+
+.online,
+.actions button:first-child {
+  background: #16a34a;
+  color: white;
+}
+
+.offline,
+.actions button:last-child {
+  background: #dc2626;
+  color: white;
+}
+
+.refresh {
+  background: #ffcc00;
+  color: #241600;
+  width: 100%;
+}
+
+.logout {
+  background: #475569;
+  color: white;
+  width: 100%;
+}
+
+.notify {
+  background: #b91c1c;
+  color: white;
+  width: 100%;
+}
+
+.booking {
+  background: white;
+  border: 2px solid #ffd43b;
+  border-radius: 17px;
+  padding: 13px;
+  margin: 12px 0;
+  box-shadow: 0 2px 7px #0002;
+}
+
+.booking p {
+  margin: 8px 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  gap: 7px;
+  margin: 10px 0;
+}
+
+.actions button {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 13px 7px;
+}
+
+.map {
+  display: block;
+  background: #ffdf39;
+  color: #241600;
+  text-decoration: none;
+  padding: 12px;
+  border-radius: 14px;
+  margin-top: 10px;
+  text-align: center;
+  font-weight: 900;
+}
+
+.small {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.empty {
+  text-align: center;
+  padding: 22px;
+  color: #64748b;
+}
+
+#message {
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+
+@media(max-width:380px) {
+  header h2 {
+    font-size: 21px;
+  }
+
+  .card {
+    padding: 12px;
+  }
+
+  .actions button {
+    font-size: 14px;
+  }
+}
+
 </head><body>
 <header><h2>🙏 OM MURUGA TRAVELS</h2><div>Driver Dashboard • ஓட்டுநர் முகப்பு</div></header>
 <main>
