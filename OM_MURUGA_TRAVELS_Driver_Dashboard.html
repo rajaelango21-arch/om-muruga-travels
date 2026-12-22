@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ta">
 <head>
@@ -317,20 +316,35 @@ function safe(v){
  })[c]);
 }
 
+/* FIX: bookings.id is numeric (example: 13).
+   Call the BIGINT RPC overload using p_booking_id, not the UUID overload. */
 async function updateBooking(bookingId,action){
  const rpcName=action==="accept"?"accept_booking":"reject_booking";
+ const numericBookingId=Number(bookingId);
 
- const {data,error}=await client.rpc(rpcName,{
-  booking_uuid:bookingId
- });
-
- if(error){
-  showMessage("Booking Update Error: "+error.message);
+ if(!Number.isSafeInteger(numericBookingId)){
+  showMessage("Booking ID சரியாக இல்லை: "+bookingId);
   return;
  }
 
- showMessage(data||"Booking Status Updated");
- await loadNewBookings();
+ showMessage(action==="accept"?"Booking Accept செய்கிறது...":"Booking Reject செய்கிறது...");
+
+ try{
+  const {data,error}=await client.rpc(rpcName,{
+   p_booking_id:numericBookingId
+  });
+
+  if(error){
+   showMessage("Booking Update Error: "+error.message);
+   return;
+  }
+
+  showMessage(typeof data==="string"&&data?data:"Booking Status Updated");
+  await loadNewBookings();
+
+ }catch(e){
+  showMessage("Booking Update Error: "+(e.message||e));
+ }
 }
 
 async function loadNewBookings(){
