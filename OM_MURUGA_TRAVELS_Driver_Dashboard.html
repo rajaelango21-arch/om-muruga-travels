@@ -80,6 +80,11 @@ header h2{font-size:21px}
 <h3>📋 New Bookings</h3>
 <button class="refresh" id="refreshButton">🔄 Booking Refresh</button>
 <div id="bookingsList" class="empty">Booking தேடுகிறது...</div>
+ <h3>✅ Accepted Bookings</h3>
+<div id="acceptedBookingsList" class="empty">Booking தேடுகிறது...</div>
+
+<h3>🏁 Completed Bookings</h3>
+<div id="completedBookingsList" class="empty">Booking தேடுகிறது...</div>
 </div>
 
 <div class="card">
@@ -117,6 +122,8 @@ const statusButton=document.getElementById("statusButton");
 const gpsMessage=document.getElementById("gpsMessage");
 const locationStatus=document.getElementById("locationStatus");
 const bookingsList=document.getElementById("bookingsList");
+const acceptedBookingsList=document.getElementById("acceptedBookingsList");
+const completedBookingsList=document.getElementById("completedBookingsList");
 const message=document.getElementById("message");
 const pushStatus=document.getElementById("pushStatus");
 const enablePush=document.getElementById("enablePush");
