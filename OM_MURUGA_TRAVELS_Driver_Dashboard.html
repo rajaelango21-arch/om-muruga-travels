@@ -391,8 +391,8 @@ async function loadNewBookings(){
 
    ${b.status==="pending"?`
    <div class="actions">
-    <button onclick="updateBooking('${safe(b.id)}','accept')">✅ Accept Booking</button>
-    <button onclick="updateBooking('${safe(b.id)}','reject')">❌ Reject Booking</button>
+    <button type="button" data-booking-id="${safe(b.id)}" data-action="accept">✅ Accept Booking</button>
+<button type="button" data-booking-id="${safe(b.id)}" data-action="reject">❌ Reject Booking</button>
    </div>`:""}
 
    <a class="map" href="${mapUrl}" target="_blank" rel="noopener">📍 Open Pickup in Google Maps</a>
@@ -403,7 +403,27 @@ async function loadNewBookings(){
 statusButton.addEventListener("click",changeStatus);
 enablePush.addEventListener("click",enableNotifications);
 document.getElementById("refreshButton").addEventListener("click",loadNewBookings);
+// Accept / Reject button click handler
+bookingsList.addEventListener("click", async (event) => {
+  const button = event.target.closest("button[data-booking-id][data-action]");
+  if (!button || button.disabled) return;
 
+  button.disabled = true;
+  const originalText = button.textContent;
+
+  button.textContent = button.dataset.action === "accept"
+    ? "Accept செய்கிறது..."
+    : "Reject செய்கிறது...";
+
+  try {
+    await updateBooking(button.dataset.bookingId, button.dataset.action);
+  } finally {
+    if (button.isConnected) {
+      button.disabled = false;
+      button.textContent = originalText;
+    }
+  }
+});
 document.getElementById("logout").addEventListener("click",async()=>{
  stopGPS();
  await client.auth.signOut();
