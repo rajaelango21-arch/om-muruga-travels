@@ -354,28 +354,30 @@ async function updateBooking(bookingId,action){
  }
 }
 
+
 async function loadNewBookings(){
  if(!driverId)return;
 
  bookingsList.textContent="Booking தேடுகிறது...";
+ acceptedBookingsList.textContent="Booking தேடுகிறது...";
+ completedBookingsList.textContent="Booking தேடுகிறது...";
 
  const {data,error}=await client.from("bookings")
   .select("*")
   .or("status.eq.pending,assigned_driver_id.eq."+driverId)
   .order("created_at",{ascending:false})
-  .limit(30);
+  .limit(50);
 
  if(error){
   bookingsList.textContent="Booking Load Error: "+error.message;
+  acceptedBookingsList.textContent="";
+  completedBookingsList.textContent="";
   return;
  }
 
- if(!data||data.length===0){
-  bookingsList.innerHTML='<div class="empty">இப்போது புதிய Booking இல்லை.</div>';
-  return;
- }
+ const allBookings=data||[];
 
- bookingsList.innerHTML=data.map(b=>{
+ function renderBooking(b){
   const pickup=b.pickup_location||"-";
   const drop=b.drop_location||"-";
   const phone=b.customer_phone||b.phone||"";
@@ -399,13 +401,30 @@ async function loadNewBookings(){
    ${b.status==="pending"?`
    <div class="actions">
     <button type="button" data-booking-id="${safe(b.id)}" data-action="accept">✅ Accept Booking</button>
-<button type="button" data-booking-id="${safe(b.id)}" data-action="reject">❌ Reject Booking</button>
+    <button type="button" data-booking-id="${safe(b.id)}" data-action="reject">❌ Reject Booking</button>
    </div>`:""}
 
    <a class="map" href="${mapUrl}" target="_blank" rel="noopener">📍 Open Pickup in Google Maps</a>
   </div>`;
- }).join("");
+ }
+
+ const pending=allBookings.filter(b=>b.status==="pending");
+ const accepted=allBookings.filter(b=>b.status==="accepted");
+ const completed=allBookings.filter(b=>b.status==="completed");
+
+ bookingsList.innerHTML=pending.length
+  ?pending.map(renderBooking).join("")
+  :'<div class="empty">புதிய Booking இல்லை.</div>';
+
+ acceptedBookingsList.innerHTML=accepted.length
+  ?accepted.map(renderBooking).join("")
+  :'<div class="empty">Accepted Booking இல்லை.</div>';
+
+ completedBookingsList.innerHTML=completed.length
+  ?completed.map(renderBooking).join("")
+  :'<div class="empty">Completed Booking இல்லை.</div>';
 }
+
 
 statusButton.addEventListener("click",changeStatus);
 enablePush.addEventListener("click",enableNotifications);
