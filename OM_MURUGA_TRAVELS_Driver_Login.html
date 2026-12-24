@@ -25,7 +25,6 @@ button:disabled{opacity:.65}
 #message{font-size:13px;line-height:1.5;margin-top:14px;white-space:pre-wrap}
 .ok{color:#166534}.err{color:#b91c1c}
 .foot{text-align:center;color:var(--muted);font-size:12px;margin:16px 0}
-.hidden{display:none}
 </style>
 </head>
 <body>
@@ -46,12 +45,6 @@ button:disabled{opacity:.65}
       <button id="loginBtn" type="submit">Login</button>
     </form>
     <div id="message" role="status"></div>
-    <div id="signedIn" class="hidden">
-      <p class="ok">Login வெற்றிகரமாக முடிந்தது.</p>
-      <p id="accountEmail"></p>
-      <p class="hint">அடுத்த கட்டத்தில் Driver Profile மற்றும் Booking இணைக்கப்படும்.</p>
-      <button id="logoutBtn" type="button">Logout</button>
-    </div>
   </section>
   <p class="foot">24×7 Booking Support • 9159703458</p>
 </main>
@@ -63,7 +56,7 @@ const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const form = document.getElementById("loginForm");
 const btn = document.getElementById("loginBtn");
 const message = document.getElementById("message");
-const signedIn = document.getElementById("signedIn");
+
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   btn.disabled = true;
@@ -72,26 +65,20 @@ form.addEventListener("submit", async (event) => {
   message.textContent = "";
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
+
   const { data, error } = await client.auth.signInWithPassword({ email, password });
-  btn.disabled = false;
-  btn.textContent = "Login";
+
   if (error) {
+    btn.disabled = false;
+    btn.textContent = "Login";
     message.className = "err";
     message.textContent = "Login முடியவில்லை: " + error.message;
     return;
   }
-  form.classList.add("hidden");
-  signedIn.classList.remove("hidden");
-  document.getElementById("accountEmail").textContent = data.user.email;
+
   message.className = "ok";
-  message.textContent = "உள்நுழைவு வெற்றி.";
-});
-document.getElementById("logoutBtn").addEventListener("click", async () => {
-  await client.auth.signOut();
-  signedIn.classList.add("hidden");
-  form.classList.remove("hidden");
-  form.reset();
-  message.textContent = "";
+  message.textContent = "உள்நுழைவு வெற்றி. Driver Dashboard திறக்கப்படுகிறது...";
+  window.location.replace("OM_MURUGA_TRAVELS_Driver_Dashboard.html");
 });
 </script>
 </body>
