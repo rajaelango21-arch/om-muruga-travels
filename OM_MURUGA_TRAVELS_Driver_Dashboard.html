@@ -3,568 +3,503 @@
 <html lang="ta">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OM MURUGA TRAVELS - Driver Dashboard</title>
-
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OM MURUGA TRAVELS - Driver App</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
-
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#fff8df;color:#172033;font-family:Arial,sans-serif}
-header{
- background:linear-gradient(135deg,#ffdf48,#ff9900,#b91c1c);
- padding:23px 12px;text-align:center;
- border-bottom:5px solid #ffcc00;
-}
-header h2{margin:0;color:#991b1b;font-size:25px;font-weight:900}
-header p{margin:7px 0 0;font-weight:bold;color:white}
-main{max-width:650px;margin:auto;padding:10px 12px 25px}
-.card{
- background:white;border:2px solid #ffd43b;
- border-radius:18px;padding:15px;margin:12px 0;
- box-shadow:0 3px 10px #0001
-}
-.card h3{color:#991b1b;margin-top:0}
-.driver{text-align:center;background:#fff5bd}
-.driver h2{color:#991b1b}
-.car-icon{font-size:45px}
-.status{font-weight:900;font-size:21px;margin:12px}
-button{
- border:0;border-radius:13px;padding:13px;
- font-size:15px;font-weight:900;cursor:pointer;margin:4px;
-}
-button:disabled{opacity:.55;cursor:not-allowed}
-.online,.accept{background:#16a34a;color:white}
-.offline,.reject{background:#dc2626;color:white}
-.refresh{background:#ffcc00;color:#241600;width:100%}
-.logout{background:#475569;color:white;width:100%}
-.notify{background:#b91c1c;color:white;width:100%}
-.booking{
- background:#fffdf5;border:2px solid #ffd43b;
- border-radius:15px;padding:13px;margin:12px 0;
- overflow-wrap:anywhere
-}
-.booking p{margin:8px 0;line-height:1.5}
-.actions{display:flex;gap:8px;margin:12px 0}
-.actions button{flex:1;margin:0}
-.map{
- display:block;background:#ffdf39;color:#241600;
- text-decoration:none;padding:12px;border-radius:12px;
- text-align:center;font-weight:900;margin-top:10px
-}
+body{margin:0;background:#f4f5f9;color:#172b50;font-family:Arial,sans-serif;padding-bottom:90px}
+header{background:linear-gradient(125deg,#ffdc21,#ff9d00,#e00000);padding:25px 14px;text-align:center;border-bottom:5px solid #ffd000}
+header h1{font-size:28px;color:#b90000;font-weight:1000;margin:0;text-shadow:1px 2px 2px #fff}
+header p{color:white;font-size:17px;font-weight:bold;margin:8px 0 0}
+main{max-width:650px;margin:auto;padding:12px}
+.card{background:white;border-radius:20px;padding:15px;margin:13px 0;box-shadow:0 3px 12px #0001;border:1px solid #e7e7e7}
+.hero{background:linear-gradient(110deg,#e8fff0,#fff);border:2px solid #bdeacb;padding:13px;border-radius:20px;display:flex;align-items:center;justify-content:space-around;gap:8px}
+.hero strong{font-size:19px;color:#07852b}
+.hero button{background:#16a34a;color:white;border-radius:30px;padding:12px 18px}
+.hero button.off{background:#dc2626}
+.gps{font-size:13px;color:#64748b;text-align:center;margin:9px}
+.banner{text-align:center;background:linear-gradient(130deg,#fff4a8,#ffdb24,#fff);border:3px solid #ffb900;border-radius:19px;padding:19px 10px}
+.banner .symbol{font-size:38px}
+.banner h2{color:#b90000;font-size:23px;margin:7px}
+.banner p{margin:5px;font-weight:bold}
+.earn{display:grid;grid-template-columns:1fr 1fr;text-align:center;align-items:center;border:3px solid #ffca35;background:#fff9e8}
+.earn .amount{font-size:30px;color:#c40000;font-weight:1000}
+.earn .count{border-left:2px solid #d00;padding:10px;font-size:17px;font-weight:bold}
+.profile{display:flex;align-items:center;gap:13px;background:#fff0f5;border:2px solid #f4b2c8}
+.avatar{font-size:43px}
+.profile h3{margin:0 0 7px;color:#123568;font-size:18px}
+.profile p{margin:0;font-weight:bold}
+.section-title{color:#a90000;font-size:21px;margin:7px 0 12px}
+.alert{background:linear-gradient(100deg,#ffe500,#ffb900);color:#b50000;text-align:center;font-weight:1000;font-size:20px;padding:17px;border-radius:15px;margin:13px 0}
+.booking{border:2px solid #e2e5f0;border-radius:17px;margin:13px 0;background:#fff;overflow:hidden;box-shadow:0 3px 9px #0001}
+.booking-head{background:linear-gradient(90deg,#c80000,#f00000);color:white;padding:13px;font-weight:bold;font-size:18px}
+.booking-body{padding:13px}
+.booking p{margin:9px 0;line-height:1.5;overflow-wrap:anywhere}
+.actions{display:flex;gap:8px;margin-top:14px}
+button{border:0;padding:13px;border-radius:12px;font-weight:900;font-size:15px;cursor:pointer}
+.actions button{flex:1;color:white}
+.accept{background:#0ca33b}
+.reject{background:#e00000}
+.map{display:block;text-decoration:none;text-align:center;background:#ffdc29;color:#172b50;padding:12px;border-radius:10px;margin-top:12px;font-weight:bold}
+.refresh{width:100%;background:#ffcf00;color:#222}
+.notify{width:100%;background:#b90000;color:white}
+.logout{width:100%;background:#475569;color:white}
 .small{font-size:13px;color:#64748b;line-height:1.5}
-.empty{text-align:center;padding:20px;color:#64748b}
-#message{white-space:pre-wrap;color:#991b1b;font-weight:bold;line-height:1.5}
+.empty{text-align:center;padding:20px;color:#718096}
+#message{color:#b00000;font-weight:bold;white-space:pre-wrap;line-height:1.5}
+.nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;border-top:3px solid #f0c500;padding:9px 3px 13px;z-index:10;box-shadow:0 -3px 12px #0001}
+.nav button{background:white;color:#173568;flex:1;font-size:13px;padding:5px}
+.nav button.active{color:#d00000}
+.nav span{display:block;font-size:23px;margin-bottom:4px}
+.page{display:none}
+.page.active{display:block}
+#profilePage,#bookingsPage{min-height:55vh}
 @media(max-width:380px){
- header h2{font-size:21px}
- .card{padding:12px}
- .actions button{font-size:13px}
+ header h1{font-size:23px}
+ .earn .amount{font-size:25px}
+ .profile h3{font-size:15px}
+ .hero strong{font-size:16px}
 }
 </style>
 </head>
-
 <body>
 
 <header>
-<h2>OM MURUGA TRAVELS</h2>
-<p>Driver App • ஓட்டுநர் முகப்பு</p>
+<h1>OM MURUGA TRAVELS</h1>
+<p>🚕 DRIVER DASHBOARD • ஓட்டுநர் முகப்பு</p>
 </header>
 
 <main>
 
-<div class="card driver">
- <div class="car-icon">🚕</div>
- <h2>ELAYARAJA ELANGOVAN</h2>
- <div>Swift Dzire • 4 Seater Driver</div>
- <div id="status" class="status">Status சரிபார்க்கிறது...</div>
- <button id="statusButton" class="online" disabled>காத்திருக்கவும்...</button>
- <p class="small" id="locationStatus">GPS இன்னும் தொடங்கவில்லை.</p>
+<!-- HOME -->
+<section id="homePage" class="page active">
+
+<div class="banner">
+ <div class="symbol">🦚 🔱 🚕</div>
+ <h2>OM MURUGA TRAVELS</h2>
+ <p>DRIVER HOME</p>
+</div>
+
+<div class="card hero">
+ <div>
+  <strong id="onlineText">🔴 Offline</strong>
+  <div class="small">Driver Availability</div>
+ </div>
+ <button id="statusButton">Go Online</button>
+</div>
+<div class="gps" id="locationStatus">GPS இன்னும் தொடங்கவில்லை.</div>
+
+<div class="card earn">
+ <div>
+  <div style="font-size:20px;font-weight:bold">Today's Earnings</div>
+  <div class="amount" id="earnings">₹0</div>
+ </div>
+ <div class="count">
+  📅<br><span id="completedCount">0</span><br>
+  Bookings Completed
+ </div>
+</div>
+
+<div class="card profile">
+ <div class="avatar">👤</div>
+ <div>
+  <h3>ELAYARAJA ELANGOVAN</h3>
+  <p>Swift Dzire • 4 Seater Driver</p>
+ </div>
+</div>
+
+<div class="alert">🔔 New Booking Alert!<br>
+<span style="font-size:14px;color:#173568">Please check and respond</span>
 </div>
 
 <div class="card">
- <h3>🔔 Booking Push Notification</h3>
- <p>புதிய Booking அறிவிப்பு இந்த Phone-ல் வர அனுமதி கொடுக்கவும்.</p>
- <button id="enablePush" class="notify" disabled>
- 🔔 Notification Enable செய்யவும்
- </button>
- <p class="small" id="pushStatus">Notification தயாராகிறது...</p>
+ <h3 class="section-title">🚕 New Bookings (<span id="pendingCount">0</span>)</h3>
+ <div id="homeBookings" class="empty">Booking தேடுகிறது...</div>
+ <button class="refresh" onclick="showPage('bookingsPage')">View All Bookings →</button>
 </div>
 
 <div class="card">
- <h3>📍 Location Status</h3>
- <div id="gpsMessage">Location அனுமதிக்காக காத்திருக்கிறது.</div>
- <p class="small">
- Go Online செய்தால் உங்கள் GPS Location Supabase-ல் சேமிக்கப்படும்.
- </p>
+ <h3 class="section-title">🔔 Booking Notification</h3>
+ <button id="enablePush" class="notify" disabled>Notification Enable செய்யவும்</button>
+ <p id="pushStatus" class="small">OneSignal தயாராகிறது...</p>
 </div>
 
 <div class="card">
- <h3>📋 New Bookings</h3>
- <button class="refresh" id="refreshButton">🔄 Booking Refresh</button>
- <div id="bookingsList" class="empty">Booking தேடுகிறது...</div>
-
- <h3>✅ Accepted Bookings</h3>
- <div id="acceptedBookingsList" class="empty">Booking தேடுகிறது...</div>
-
- <h3>🏁 Completed Bookings</h3>
- <div id="completedBookingsList" class="empty">Booking தேடுகிறது...</div>
+ <h3 class="section-title">📍 GPS Location Status</h3>
+ <div id="gpsMessage">GPS காத்திருக்கிறது...</div>
 </div>
 
-<div class="card">
- <div id="message"></div>
- <button id="logout" class="logout">Logout</button>
-</div>
+</section>
+
+<!-- BOOKINGS -->
+<section id="bookingsPage" class="page">
+ <div class="card">
+  <h2 class="section-title">📋 All Bookings</h2>
+  <button id="refreshButton" class="refresh">🔄 Refresh Bookings</button>
+ </div>
+ <div class="card">
+  <h3 class="section-title">🆕 New Bookings</h3>
+  <div id="bookingsList" class="empty">Loading...</div>
+ </div>
+ <div class="card">
+  <h3 class="section-title">✅ Accepted Bookings</h3>
+  <div id="acceptedBookingsList" class="empty">Loading...</div>
+ </div>
+ <div class="card">
+  <h3 class="section-title">🏁 Completed Bookings</h3>
+  <div id="completedBookingsList" class="empty">Loading...</div>
+ </div>
+</section>
+
+<!-- PROFILE -->
+<section id="profilePage" class="page">
+ <div class="card" style="text-align:center">
+  <div style="font-size:65px">👤</div>
+  <h2 style="color:#b90000">ELAYARAJA ELANGOVAN</h2>
+  <h3>Swift Dzire • 4 Seater</h3>
+  <p id="profileStatus">Driver Status</p>
+  <p id="driverLocation" class="small">GPS Location</p>
+ </div>
+ <div class="card">
+  <h3 class="section-title">🔔 Notification Settings</h3>
+  <button id="profilePush" class="notify">Enable Notification</button>
+  <p id="profilePushStatus" class="small"></p>
+ </div>
+ <div class="card">
+  <div id="message"></div>
+  <button id="logout" class="logout">Logout</button>
+ </div>
+</section>
 
 </main>
 
+<nav class="nav">
+ <button class="active" data-page="homePage"><span>🏠</span>Home</button>
+ <button data-page="bookingsPage"><span>📅</span>Bookings</button>
+ <button data-page="profilePage"><span>👤</span>Profile</button>
+</nav>
+
 <script>
-const SUPABASE_URL =
-"https://qlczdkjlqjzdrsjocljq.supabase.co";
+const SUPABASE_URL="https://qlczdkjlqjzdrsjocljq.supabase.co";
+const SUPABASE_KEY="sb_publishable_4KAFm3COHyuaAbT5lCJobA_9FdDD2Sm";
+const ONESIGNAL_APP_ID="cb919f86-1e4b-4150-892a-dcd0f0f352aa";
 
-const SUPABASE_KEY =
-"sb_publishable_4KAFm3COHyuaAbT5lCJobA_9FdDD2Sm";
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const ONESIGNAL_APP_ID =
-"cb919f86-1e4b-4150-892a-dcd0f0f352aa";
+let driverUserId=null,driverId=null,online=false;
+let gpsWatchId=null,oneSignalReady=false,loading=false;
+let allBookings=[];
 
-const client = window.supabase.createClient(
- SUPABASE_URL,
- SUPABASE_KEY
-);
+const $=id=>document.getElementById(id);
 
-let driverUserId = null;
-let driverId = null;
-let online = false;
-let gpsWatchId = null;
-let oneSignalReady = false;
-let loadingBookings = false;
+function showMessage(t){$("message").textContent=t}
 
-const $ = id => document.getElementById(id);
-
-function showMessage(text){
- $("message").textContent = text;
+function showPage(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ $(id).classList.add("active");
+ document.querySelectorAll(".nav button").forEach(b=>{
+  b.classList.toggle("active",b.dataset.page===id);
+ });
+ if(id==="bookingsPage")loadNewBookings();
 }
 
+document.querySelectorAll(".nav button").forEach(b=>{
+ b.addEventListener("click",()=>showPage(b.dataset.page));
+});
+
 function renderStatus(){
- $("status").textContent = online ? "🟢 Online" : "🔴 Offline";
- $("statusButton").textContent = online ? "Go Offline" : "Go Online";
- $("statusButton").className = online ? "offline" : "online";
- $("statusButton").disabled = false;
+ $("onlineText").textContent=online?"🟢 Online":"🔴 Offline";
+ $("statusButton").textContent=online?"Go Offline":"Go Online";
+ $("statusButton").className=online?"off":"";
+ $("profileStatus").textContent=online?"🟢 Online":"🔴 Offline";
+ $("statusButton").disabled=false;
 }
 
 function stopGPS(){
- if(gpsWatchId !== null){
+ if(gpsWatchId!==null){
   navigator.geolocation.clearWatch(gpsWatchId);
-  gpsWatchId = null;
+  gpsWatchId=null;
  }
- $("locationStatus").textContent = "GPS நிறுத்தப்பட்டது.";
+ $("locationStatus").textContent="GPS நிறுத்தப்பட்டது.";
 }
 
 function startGPS(){
  if(!navigator.geolocation){
-  $("gpsMessage").textContent = "இந்த Browser-ல் GPS இல்லை.";
+  $("gpsMessage").textContent="GPS வசதி இல்லை.";
   return;
  }
+ if(gpsWatchId!==null)return;
 
- if(gpsWatchId !== null) return;
+ $("gpsMessage").textContent="GPS Location பெறுகிறது...";
 
- $("gpsMessage").textContent = "GPS Location பெறுகிறது...";
+ gpsWatchId=navigator.geolocation.watchPosition(async pos=>{
+  if(!online||!driverId||!driverUserId)return;
 
- gpsWatchId = navigator.geolocation.watchPosition(
-  async position => {
-   if(!online || !driverId || !driverUserId) return;
+  const lat=pos.coords.latitude;
+  const lng=pos.coords.longitude;
 
-   const latitude = position.coords.latitude;
-   const longitude = position.coords.longitude;
+  const {error}=await client.from("driver_locations").upsert({
+   driver_id:driverId,user_id:driverUserId,
+   latitude:lat,longitude:lng,
+   accuracy:pos.coords.accuracy,
+   updated_at:new Date().toISOString()
+  },{onConflict:"driver_id"});
 
-   const {error} = await client
-    .from("driver_locations")
-    .upsert({
-     driver_id: driverId,
-     user_id: driverUserId,
-     latitude,
-     longitude,
-     accuracy: position.coords.accuracy,
-     updated_at: new Date().toISOString()
-    }, {onConflict:"driver_id"});
-
-   if(error){
-    $("gpsMessage").textContent =
-     "Location Save Error: " + error.message;
-   }else{
-    $("gpsMessage").textContent =
-     "✅ GPS Location சேமிக்கப்பட்டது.";
-
-    $("locationStatus").textContent =
-     "Location Updated: " +
-     latitude.toFixed(5) + ", " +
-     longitude.toFixed(5);
-   }
-  },
-  error => {
-   $("gpsMessage").textContent =
-    "GPS Permission தேவை: " + error.message;
-   stopGPS();
-  },
-  {
-   enableHighAccuracy:true,
-   maximumAge:5000,
-   timeout:20000
+  if(error){
+   $("gpsMessage").textContent="GPS Save Error: "+error.message;
+  }else{
+   const loc="GPS Updated: "+lat.toFixed(5)+", "+lng.toFixed(5);
+   $("gpsMessage").textContent="✅ "+loc;
+   $("locationStatus").textContent=loc;
+   $("driverLocation").textContent=loc;
   }
- );
+ },err=>{
+  $("gpsMessage").textContent="GPS Permission தேவை: "+err.message;
+  stopGPS();
+ },{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
 }
 
-function setupOneSignal(){
+async function setupOneSignal(){
  try{
-  if(!window.OneSignalDeferred){
-   window.OneSignalDeferred = [];
-  }
-
-  window.OneSignalDeferred.push(async OneSignal => {
+  if(!window.OneSignalDeferred)window.OneSignalDeferred=[];
+  window.OneSignalDeferred.push(async OneSignal=>{
    try{
     await OneSignal.init({
-     appId: ONESIGNAL_APP_ID,
+     appId:ONESIGNAL_APP_ID,
      serviceWorkerPath:"OneSignalSDKWorker.js",
-     serviceWorkerParam:{
-      scope:"/om-muruga-travels/"
-     }
+     serviceWorkerParam:{scope:"/om-muruga-travels/"}
     });
-
-    oneSignalReady = true;
-    $("enablePush").disabled = false;
-    $("pushStatus").textContent =
-     "OneSignal தயாராக உள்ளது.";
+    oneSignalReady=true;
+    $("enablePush").disabled=false;
+    $("pushStatus").textContent="OneSignal தயாராக உள்ளது.";
    }catch(e){
-    $("pushStatus").textContent =
-     "Push Setup Error: " + (e.message || e);
+    $("pushStatus").textContent="Push Error: "+(e.message||e);
    }
   });
  }catch(e){
-  $("pushStatus").textContent =
-   "Push Error: " + (e.message || e);
+  $("pushStatus").textContent="Push Error: "+e.message;
  }
 }
 
 async function enableNotifications(){
- if(!oneSignalReady || !driverUserId){
-  $("pushStatus").textContent =
-   "முதலில் Driver Login செய்யவும்.";
+ if(!oneSignalReady||!driverUserId){
+  $("pushStatus").textContent="முதலில் Driver Login செய்யவும்.";
   return;
  }
-
- $("enablePush").disabled = true;
- $("pushStatus").textContent =
-  "Notification அனுமதி கேட்கப்படுகிறது...";
-
+ $("enablePush").disabled=true;
  try{
-  window.OneSignalDeferred.push(async OneSignal => {
+  window.OneSignalDeferred.push(async OneSignal=>{
    try{
     await OneSignal.login(driverUserId);
     await OneSignal.Notifications.requestPermission();
-
     if(OneSignal.User?.PushSubscription?.optIn){
      await OneSignal.User.PushSubscription.optIn();
     }
-
-    $("pushStatus").textContent =
-     OneSignal.User?.PushSubscription?.optedIn
-      ? "✅ Notification Enable செய்யப்பட்டது."
-      : "Notification அனுமதி கிடைக்கவில்லை.";
+    const ok=OneSignal.User?.PushSubscription?.optedIn;
+    const result=ok?"✅ Notification Enable செய்யப்பட்டது.":"Notification அனுமதி கிடைக்கவில்லை.";
+    $("pushStatus").textContent=result;
+    $("profilePushStatus").textContent=result;
    }catch(e){
-    $("pushStatus").textContent =
-     "Notification Error: " + (e.message || e);
-   }finally{
-    $("enablePush").disabled = false;
-   }
+    $("pushStatus").textContent="Notification Error: "+e.message;
+   }finally{$("enablePush").disabled=false;}
   });
  }catch(e){
-  $("pushStatus").textContent =
-   "Notification Error: " + (e.message || e);
-  $("enablePush").disabled = false;
+  $("pushStatus").textContent=e.message;
+  $("enablePush").disabled=false;
  }
 }
 
 async function loadDriver(){
- const {data:sessionData,error:sessionError} =
-  await client.auth.getSession();
-
- if(sessionError || !sessionData.session){
-  window.location.href =
-   "OM_MURUGA_TRAVELS_Driver_Login.html";
+ const {data:session,error}=await client.auth.getSession();
+ if(error||!session.session){
+  location.href="OM_MURUGA_TRAVELS_Driver_Login.html";
   return false;
  }
+ driverUserId=session.session.user.id;
 
- driverUserId = sessionData.session.user.id;
+ const {data,error:e}=await client.from("drivers")
+ .select("id,name,is_available")
+ .eq("user_id",driverUserId).maybeSingle();
 
- const {data,error} = await client
-  .from("drivers")
-  .select("id,name,is_available")
-  .eq("user_id",driverUserId)
-  .maybeSingle();
-
- if(error || !data){
-  showMessage(
-   "Driver விவரம் கிடைக்கவில்லை: " +
-   (error?.message || "Driver பதிவு இல்லை")
-  );
-  $("statusButton").disabled = true;
+ if(e||!data){
+  showMessage("Driver விவரம் கிடைக்கவில்லை: "+(e?.message||"Profile இல்லை"));
+  $("statusButton").disabled=true;
   return false;
  }
-
- driverId = data.id;
- online = data.is_available === true;
-
+ driverId=data.id;
+ online=data.is_available===true;
  renderStatus();
-
- if(online) startGPS();
-
+ if(online)startGPS();
  return true;
 }
 
 async function changeStatus(){
- if(!driverId || !driverUserId) return;
+ if(!driverId)return;
+ $("statusButton").disabled=true;
+ const next=!online;
 
- $("statusButton").disabled = true;
- const nextStatus = !online;
+ const {data,error}=await client.from("drivers")
+ .update({is_available:next})
+ .eq("id",driverId)
+ .select("is_available").maybeSingle();
 
- const {data,error} = await client
-  .from("drivers")
-  .update({is_available:nextStatus})
-  .eq("id",driverId)
-  .select("is_available")
-  .maybeSingle();
-
- if(error || !data){
-  showMessage(
-   "Status சேமிக்க முடியவில்லை: " +
-   (error?.message || "Supabase Update அனுமதி இல்லை.")
-  );
-  $("statusButton").disabled = false;
+ if(error||!data){
+  showMessage("Status Error: "+(error?.message||"Update அனுமதி இல்லை"));
+  $("statusButton").disabled=false;
   return;
  }
-
- online = data.is_available === true;
+ online=data.is_available===true;
  renderStatus();
-
- if(online){
-  startGPS();
-  showMessage("நீங்கள் Online ஆகிவிட்டீர்கள்.");
- }else{
-  stopGPS();
-  showMessage("நீங்கள் Offline ஆகிவிட்டீர்கள்.");
- }
+ if(online){startGPS();showMessage("நீங்கள் Online ஆகிவிட்டீர்கள்.");}
+ else{stopGPS();showMessage("நீங்கள் Offline ஆகிவிட்டீர்கள்.");}
 }
 
-function safe(value){
- return String(value ?? "-").replace(/[&<>"']/g,c=>({
-  "&":"&amp;",
-  "<":"&lt;",
-  ">":"&gt;",
-  '"':"&quot;",
-  "'":"&#39;"
+function safe(v){
+ return String(v??"-").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  })[c]);
 }
 
-async function updateBooking(bookingId,action){
- const id = Number(bookingId);
-
- if(!Number.isSafeInteger(id)){
-  showMessage("Booking ID சரியாக இல்லை.");
-  return;
- }
-
- const rpcName =
-  action === "accept" ? "accept_booking" : "reject_booking";
-
- showMessage(
-  action === "accept"
-   ? "Booking Accept செய்கிறது..."
-   : "Booking Reject செய்கிறது..."
- );
-
- try{
-  const {data,error} = await client.rpc(rpcName,{
-   p_booking_id:id
-  });
-
-  if(error){
-   showMessage("Booking Update Error: " + error.message);
-   return;
-  }
-
-  showMessage(
-   typeof data === "string" && data
-    ? data
-    : "Booking Status Updated"
-  );
-
-  await loadNewBookings();
-
- }catch(e){
-  showMessage("Booking Error: " + (e.message || e));
- }
+function renderBooking(b){
+ const pickup=b.pickup_location||"-";
+ const map="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(pickup);
+ const phone=b.customer_phone||b.phone||"";
+ return `<div class="booking">
+ <div class="booking-head">🚕 Booking • ${safe(b.booking_id||b.id)}</div>
+ <div class="booking-body">
+ <p><b>Customer:</b> ${safe(b.customer_name)}</p>
+ <p><b>Phone:</b> ${phone?`<a href="tel:${safe(phone)}">${safe(phone)}</a>`:"-"}</p>
+ <p>📍 <b>Pickup:</b> ${safe(pickup)}</p>
+ <p>🏁 <b>Drop:</b> ${safe(b.drop_location)}</p>
+ <p>📅 <b>Date:</b> ${safe(b.pickup_date||b.booking_date)}</p>
+ <p>🕒 <b>Time:</b> ${safe(b.pickup_time||b.booking_time)}</p>
+ <p>👥 <b>Passengers:</b> ${safe(b.passengers)}</p>
+ <p><b>Trip:</b> ${safe(b.trip_type||b.service)}</p>
+ <p>🚘 <b>Vehicle:</b> ${safe(b.vehicle)}</p>
+ <p style="font-size:22px;color:#c00000;font-weight:bold">₹${safe(b.estimated_fare)}</p>
+ <p><b>Status:</b> ${safe(b.status)}</p>
+ ${b.status==="pending"?`<div class="actions">
+ <button class="accept" data-id="${safe(b.id)}" data-action="accept">✓ Accept</button>
+ <button class="reject" data-id="${safe(b.id)}" data-action="reject">✕ Reject</button>
+ </div>`:""}
+ <a class="map" href="${map}" target="_blank" rel="noopener">📍 Open Pickup in Google Maps</a>
+ </div></div>`;
 }
 
-function renderBooking(b){
- const pickup = b.pickup_location || "-";
- const drop = b.drop_location || "-";
- const phone = b.customer_phone || b.phone || "";
-
- const mapUrl =
-  "https://www.google.com/maps/search/?api=1&query=" +
-  encodeURIComponent(pickup);
-
- return `
- <div class="booking">
-  <p><b>Booking ID:</b> ${safe(b.booking_id || b.id)}</p>
-  <p><b>Customer:</b> ${safe(b.customer_name)}</p>
-  <p><b>Phone:</b> ${
-   phone
-    ? `<a href="tel:${safe(phone)}">${safe(phone)}</a>`
-    : "-"
-  }</p>
-  <p><b>Pickup:</b> ${safe(pickup)}</p>
-  <p><b>Drop:</b> ${safe(drop)}</p>
-  <p><b>Date:</b> ${safe(b.pickup_date || b.booking_date)}</p>
-  <p><b>Time:</b> ${safe(b.pickup_time || b.booking_time)}</p>
-  <p><b>Passengers:</b> ${safe(b.passengers)}</p>
-  <p><b>Trip:</b> ${safe(b.trip_type || b.service)}</p>
-  <p><b>Vehicle:</b> ${safe(b.vehicle)}</p>
-  <p><b>Estimated Fare:</b> ₹${safe(b.estimated_fare)}</p>
-  <p><b>Status:</b> ${safe(b.status)}</p>
-
-  ${b.status === "pending" ? `
-   <div class="actions">
-    <button type="button" class="accept"
-     data-booking-id="${safe(b.id)}"
-     data-action="accept">
-     ✅ Accept Booking
-    </button>
-    <button type="button" class="reject"
-     data-booking-id="${safe(b.id)}"
-     data-action="reject">
-     ❌ Reject Booking
-    </button>
-   </div>
-  ` : ""}
-
-  <a class="map" href="${mapUrl}"
-   target="_blank" rel="noopener">
-   📍 Open Pickup in Google Maps
-  </a>
- </div>`;
+async function updateBooking(id,action){
+ const numericId=Number(id);
+ if(!Number.isSafeInteger(numericId)){
+  showMessage("Booking ID தவறு.");
+  return;
+ }
+ showMessage(action==="accept"?"Booking Accept செய்கிறது...":"Booking Reject செய்கிறது...");
+ const rpc=action==="accept"?"accept_booking":"reject_booking";
+ const {data,error}=await client.rpc(rpc,{p_booking_id:numericId});
+ if(error){
+  showMessage("Booking Update Error: "+error.message);
+  return;
+ }
+ showMessage(typeof data==="string"&&data?data:"Booking Updated");
+ await loadNewBookings();
 }
 
 async function loadNewBookings(){
- if(!driverId || loadingBookings) return;
-
- loadingBookings = true;
-
- $("bookingsList").textContent = "Booking தேடுகிறது...";
- $("acceptedBookingsList").textContent = "Booking தேடுகிறது...";
- $("completedBookingsList").textContent = "Booking தேடுகிறது...";
-
+ if(!driverId||loading)return;
+ loading=true;
  try{
-  const {data,error} = await client
-   .from("bookings")
+  const {data,error}=await client.from("bookings")
    .select("*")
-   .or("status.eq.pending,assigned_driver_id.eq." + driverId)
-   .order("created_at",{ascending:false})
-   .limit(50);
+   .or("status.eq.pending,assigned_driver_id.eq."+driverId)
+   .order("created_at",{ascending:false}).limit(100);
 
   if(error){
-   $("bookingsList").textContent =
-    "Booking Load Error: " + error.message;
+   $("bookingsList").textContent="Load Error: "+error.message;
    return;
   }
 
-  const allBookings = data || [];
+  allBookings=data||[];
+  const pending=allBookings.filter(b=>b.status==="pending");
+  const accepted=allBookings.filter(b=>b.status==="accepted");
+  const completed=allBookings.filter(b=>b.status==="completed");
 
-  const pending = allBookings.filter(
-   b => b.status === "pending"
+  $("pendingCount").textContent=pending.length;
+
+  $("homeBookings").innerHTML=pending.length
+   ?pending.slice(0,2).map(renderBooking).join("")
+   :'<div class="empty">புதிய Booking இல்லை.</div>';
+
+  $("bookingsList").innerHTML=pending.length
+   ?pending.map(renderBooking).join("")
+   :'<div class="empty">புதிய Booking இல்லை.</div>';
+
+  $("acceptedBookingsList").innerHTML=accepted.length
+   ?accepted.map(renderBooking).join("")
+   :'<div class="empty">Accepted Booking இல்லை.</div>';
+
+  $("completedBookingsList").innerHTML=completed.length
+   ?completed.map(renderBooking).join("")
+   :'<div class="empty">Completed Booking இல்லை.</div>';
+
+  // Today's completed earnings, based on booking date
+  const today=new Date();
+  const todayKey=[
+   today.getFullYear(),
+   String(today.getMonth()+1).padStart(2,"0"),
+   String(today.getDate()).padStart(2,"0")
+  ].join("-");
+
+  const todays=completed.filter(b=>
+   String(b.pickup_date||b.booking_date||"").slice(0,10)===todayKey
   );
 
-  const accepted = allBookings.filter(
-   b => b.status === "accepted"
-  );
-
-  const completed = allBookings.filter(
-   b => b.status === "completed"
-  );
-
-  $("bookingsList").innerHTML = pending.length
-   ? pending.map(renderBooking).join("")
-   : '<div class="empty">புதிய Booking இல்லை.</div>';
-
-  $("acceptedBookingsList").innerHTML = accepted.length
-   ? accepted.map(renderBooking).join("")
-   : '<div class="empty">Accepted Booking இல்லை.</div>';
-
-  $("completedBookingsList").innerHTML = completed.length
-   ? completed.map(renderBooking).join("")
-   : '<div class="empty">Completed Booking இல்லை.</div>';
+  const total=todays.reduce((sum,b)=>sum+(Number(b.estimated_fare)||0),0);
+  $("earnings").textContent="₹"+total.toLocaleString("en-IN");
+  $("completedCount").textContent=todays.length;
 
  }catch(e){
-  $("bookingsList").textContent =
-   "Error: " + (e.message || e);
+  $("bookingsList").textContent="Error: "+e.message;
  }finally{
-  loadingBookings = false;
+  loading=false;
  }
 }
 
-// Buttons
 $("statusButton").addEventListener("click",changeStatus);
 $("enablePush").addEventListener("click",enableNotifications);
+$("profilePush").addEventListener("click",enableNotifications);
 $("refreshButton").addEventListener("click",loadNewBookings);
 
-// Accept / Reject
-$("bookingsList").addEventListener("click",async event=>{
- const button = event.target.closest(
-  "button[data-booking-id][data-action]"
- );
-
- if(!button || button.disabled) return;
-
- button.disabled = true;
-
- const oldText = button.textContent;
- button.textContent = "செயல்படுத்துகிறது...";
-
+document.addEventListener("click",async e=>{
+ const button=e.target.closest("button[data-id][data-action]");
+ if(!button||button.disabled)return;
+ button.disabled=true;
+ const old=button.textContent;
+ button.textContent="Processing...";
  try{
-  await updateBooking(
-   button.dataset.bookingId,
-   button.dataset.action
-  );
+  await updateBooking(button.dataset.id,button.dataset.action);
  }finally{
   if(button.isConnected){
-   button.disabled = false;
-   button.textContent = oldText;
+   button.disabled=false;
+   button.textContent=old;
   }
  }
 });
 
-// Logout
 $("logout").addEventListener("click",async()=>{
  stopGPS();
  await client.auth.signOut();
- window.location.href =
-  "OM_MURUGA_TRAVELS_Driver_Login.html";
+ location.href="OM_MURUGA_TRAVELS_Driver_Login.html";
 });
 
-// Start App
 async function startApp(){
  setupOneSignal();
-
- const ready = await loadDriver();
-
- if(ready){
-  await loadNewBookings();
- }
+ const ready=await loadDriver();
+ if(ready)await loadNewBookings();
 }
 
 startApp();
+setInterval(()=>{if(driverId)loadNewBookings()},30000);
 </script>
-
 </body>
 </html>
