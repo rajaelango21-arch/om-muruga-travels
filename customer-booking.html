@@ -39,3 +39,4 @@ document.getElementById('date').min=new Date(Date.now()-new Date().getTimezoneOf
 document.getElementById('send').onclick=()=>{const v=id=>document.getElementById(id).value.trim();if(!v('name')||!/^[0-9]{10}$/.test(v('phone'))||!v('date')||!v('time')||!v('pickup')||!v('drop')){alert('Please fill all required details and enter a valid 10-digit mobile number.');return}
 const msg=['OM MURUGA TRAVELS - NEW BOOKING','Customer: '+v('name'),'Mobile: '+v('phone'),'Service: '+v('service'),'Vehicle: '+v('vehicle'),'Passengers: '+v('passengers'),'Date: '+v('date'),'Time: '+v('time'),'Pickup: '+v('pickup'),'Drop: '+v('drop'),'Notes: '+v('notes')].join('\n');window.open('https://wa.me/919159703458?text='+encodeURIComponent(msg),'_blank')};
 </script></body></html>
+<!-- GitHub Pages deployment refresh -->
