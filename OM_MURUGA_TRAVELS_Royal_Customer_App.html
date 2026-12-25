@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f2c94c">
+<meta name="description" content="OM MURUGA TRAVELS - Safe Journeys, Affordable Rides. Book Chennai local, outstation and airport rides.">
+<title>OM MURUGA TRAVELS | Royal Premium Booking</title>
+<style>
+:root{--yellow:#f2c94c;--gold:#c99a27;--gold2:#f7df91;--ivory:#fff9e9;--paper:#fffdf7;--maroon:#641526;--maroon2:#84243a;--ink:#30251d;--muted:#766b5e;--line:#ead8a8;--green:#28764c}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--ivory);color:var(--ink);font-family:Arial,"Noto Sans Tamil",sans-serif}
+header{background:linear-gradient(135deg,#fff2b8,#f2c94c 55%,#e9b934);border-bottom:4px solid var(--gold);padding:25px 15px 22px;text-align:center}
+.brand-mark{width:66px;height:66px;margin:0 auto 9px;border:2px solid var(--gold);border-radius:50%;display:grid;place-items:center;background:#fff9e8;color:var(--maroon);font-size:30px;font-weight:900;box-shadow:0 4px 14px #805d1b22}
+h1{font-family:Georgia,serif;color:var(--maroon);font-size:clamp(25px,6vw,38px);letter-spacing:1px;margin:5px 0}
+.tagline{color:#57331c;font-weight:700;margin:8px 0 0}.subline{color:#6c4d2d;font-size:14px;margin:8px 0 0}
+nav{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;padding:12px;background:#fffdf6;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav a{color:var(--maroon);font-size:13px;font-weight:800;text-decoration:none;padding:8px 12px;border:1px solid var(--line);border-radius:30px;background:white}
+main{max-width:760px;margin:18px auto;padding:0 13px 22px}.card{background:var(--paper);border:1.5px solid var(--gold2);border-radius:20px;margin:0 0 16px;overflow:hidden;box-shadow:0 8px 24px #68491b0d}
+.card-head{background:linear-gradient(90deg,var(--maroon),var(--maroon2));color:#fff8e6;padding:15px 17px;font-size:18px;font-weight:800}
+.inside{padding:17px}.field{margin-bottom:14px}.field label,.group-label{display:block;font-size:15px;font-weight:800;color:var(--maroon);margin-bottom:7px}
+input,select,textarea{width:100%;min-height:49px;padding:12px 13px;border:1.5px solid #d9c99e;border-radius:12px;background:#fffef9;color:var(--ink);font:16px Arial,"Noto Sans Tamil",sans-serif;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2c94c33}textarea{min-height:80px;resize:vertical}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.fare{background:#fff4c9;border:1.5px solid var(--gold);border-radius:15px;padding:14px;margin:15px 0}
+.fare-title{font-weight:800;color:var(--maroon)}.amount{font-family:Georgia,serif;font-size:30px;font-weight:900;color:var(--maroon);margin:5px 0}.small{font-size:13px;line-height:1.55;color:var(--muted)}
+button{width:100%;border:0;border-radius:13px;background:linear-gradient(100deg,#762037,#9a2b43);color:#fff8e8;padding:15px;font-size:17px;font-weight:900;letter-spacing:.2px;cursor:pointer;box-shadow:0 4px 12px #64152622}
+button:disabled{opacity:.6;cursor:wait}.gold-btn{background:linear-gradient(100deg,#d5a52f,#f0ce65);color:#4c2b14}
+.notice{display:none;margin-top:12px;padding:13px;border-radius:12px;background:#f4f0df;border:1px solid var(--line);white-space:pre-wrap;line-height:1.55;overflow-wrap:anywhere}
+.notice a{color:var(--maroon);font-weight:800}.chips{display:flex;flex-wrap:wrap;gap:7px;margin:4px 0 12px}.chip{border:1px solid var(--gold2);background:#fff7dc;color:#6a4216;padding:7px 10px;border-radius:30px;font-size:12px;font-weight:700}
+footer{text-align:center;background:var(--maroon);color:#fff6df;padding:21px 14px;line-height:1.8}footer a{color:#f5d77e;font-weight:800;text-decoration:none}
+[hidden]{display:none!important}
+@media(max-width:520px){.grid2{grid-template-columns:1fr}main{margin-top:12px}.inside{padding:14px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand-mark" aria-hidden="true">OM</div>
+ <h1>OM MURUGA TRAVELS</h1>
+ <p class="tagline">Safe Journeys, Affordable Rides</p>
+ <p class="subline">Chennai, Tamil Nadu · Comfortable rides, dependable service</p>
+</header>
+<nav><a href="#book">BOOK A RIDE</a><a href="#track">MY BOOKING</a><a href="#support">CONTACT</a></nav>
+<main>
+<section class="card" id="book">
+ <div class="card-head">பயண முன்பதிவு / Book Your Ride</div>
+ <div class="inside">
+  <div class="chips"><span class="chip">Tamil + English</span><span class="chip">Secure booking request</span><span class="chip">24×7 support</span></div>
+  <form id="bookingForm">
+   <div class="field"><label for="service">பயண வகை / Service Type</label>
+    <select id="service" required>
+     <option value="local">Chennai Local / சென்னை உள்ளூர்</option>
+     <option value="oneway">Outstation One Way / வெளியூர் ஒரு வழி</option>
+     <option value="round">Outstation Round Trip / வெளியூர் இருவழி</option>
+     <option value="airport">Airport Pickup & Drop / விமான நிலையம்</option>
+     <option value="tempo">Tempo Traveller / டெம்போ டிராவலர்</option>
+    </select>
+   </div>
+   <div class="field" id="packageField"><label for="package">Local Package / உள்ளூர் பேக்கேஜ்</label>
+    <select id="package">
+     <option value="1500" data-label="5 Hours / 50 KM">5 Hours / 50 KM – ₹1,500</option>
+     <option value="2800" data-label="10 Hours / 100 KM">10 Hours / 100 KM – ₹2,800</option>
+     <option value="3500" data-label="12 Hours / 150 KM">12 Hours / 150 KM – ₹3,500</option>
+    </select>
+   </div>
+   <div class="field"><label for="vehicle">வாகனம் / Vehicle</label>
+    <select id="vehicle" required>
+     <option value="Swift Dzire Sedan">Swift Dzire Sedan – 4 Seater</option>
+     <option value="SUV / Ertiga">SUV / Ertiga – 6 Seater</option>
+     <option value="Innova">Innova – 7 Seater</option>
+     <option value="Innova Crysta">Innova Crysta – 7 Seater</option>
+     <option value="Tempo Traveller 12 Seater">Tempo Traveller – 12 Seater</option>
+     <option value="Tempo Traveller 14 Seater">Tempo Traveller – 14 Seater</option>
+     <option value="Tempo Traveller 17 Seater">Tempo Traveller – 17 Seater</option>
+    </select>
+   </div>
+   <div class="field" id="distanceField" hidden><label for="km">ஒரு வழி தூரம் / One-way Distance (KM)</label><input id="km" type="number" min="1" step="1" inputmode="numeric" placeholder="Enter approximate kilometres"></div>
+   <div class="field" id="stateField" hidden><label for="destinationState">Destination State / செல்லும் மாநிலம்</label>
+    <select id="destinationState"><option value="Tamil Nadu">Tamil Nadu</option><option value="Kerala">Kerala</option><option value="Karnataka">Karnataka</option><option value="Andhra Pradesh">Andhra Pradesh</option><option value="Telangana">Telangana</option><option value="Puducherry">Puducherry</option><option value="Other State">Other State</option></select>
+   </div>
+   <div class="grid2">
+    <div class="field"><label for="name">பெயர் / Name</label><input id="name" required maxlength="100" autocomplete="name" placeholder="Your name"></div>
+    <div class="field"><label for="phone">மொபைல் / Mobile</label><input id="phone" type="tel" required inputmode="numeric" pattern="[0-9]{10}" maxlength="10" autocomplete="tel" placeholder="10-digit number"></div>
+   </div>
+   <div class="grid2">
+    <div class="field"><label for="passengers">பயணிகள் / Passengers</label><select id="passengers"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option></select></div>
+    <div class="field"><label for="date">தேதி / Date</label><input id="date" type="date" required></div>
+   </div>
+   <div class="field"><label for="time">நேரம் / Pickup Time</label><input id="time" type="time" required></div>
+   <div class="field"><label for="pickup">Pickup Location / ஏறும் இடம்</label><input id="pickup" required maxlength="250" placeholder="Pickup address"></div>
+   <div class="field"><label for="drop">Drop Location / செல்லும் இடம்</label><input id="drop" required maxlength="250" placeholder="Destination"></div>
+   <div class="field"><label for="notes">கூடுதல் தகவல் / Additional Notes</label><textarea id="notes" maxlength="1000" placeholder="Optional requirements"></textarea></div>
+   <section class="fare" aria-live="polite"><div class="fare-title" id="fareTitle">Estimated Local Fare</div><div class="amount" id="fareAmount">₹1,500</div><div class="small" id="fareInfo">5 Hours / 50 KM · Extra KM ₹12 · Extra Hour ₹200. Toll and Parking extra.</div></section>
+   <p class="small">Fare shown is an estimate where applicable. Airport and Tempo Traveller bookings are confirmed after our team contacts you. Tamil Nadu: Toll and Parking extra. Other states: Toll, Parking and applicable State Permit extra.</p>
+   <button id="submitBtn" type="submit">SUBMIT BOOKING / முன்பதிவு செய்க</button>
+   <div id="notice" class="notice" role="status" aria-live="polite"></div>
+  </form>
+ </div>
+</section>
+<section class="card" id="track">
+ <div class="card-head">பயண நிலை / Track Your Booking</div>
+ <div class="inside">
+  <p class="small">Booking செய்தபின் கிடைக்கும் Booking ID, Mobile Number, Tracking Code உள்ளிடுங்கள்.</p>
+  <div class="field"><label for="trackBookingId">Booking ID</label><input id="trackBookingId" placeholder="OMT-XXXXXXXX"></div>
+  <div class="field"><label for="trackPhone">Mobile Number</label><input id="trackPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number"></div>
+  <div class="field"><label for="trackCode">Tracking Code</label><input id="trackCode" placeholder="Tracking Code"></div>
+  <button class="gold-btn" id="trackBtn" type="button">TRACK MY BOOKING / நிலையைப் பார்க்க</button><div id="trackResult" class="notice" role="status" aria-live="polite"></div>
+ </div>
+</section>
+</main>
+<footer id="support">OM MURUGA TRAVELS<br>24×7 Booking Support<br><a href="tel:+919159703458">Call 9159703458</a> · <a href="https://wa.me/919159703458">WhatsApp</a><br><span class="small" style="color:#f7e8bd">Safe Journeys, Affordable Rides</span></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+const SUPABASE_URL="https://qlczdkjlqjzdrsjocljq.supabase.co";
+const SUPABASE_KEY="sb_publishable_4KAFm3COHyuaAbT5lCJobA_9FdDD2Sm";
+const $=id=>document.getElementById(id);let db=null;
+try{if(window.supabase)db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)}catch(e){console.error(e)}
+const money=n=>"₹"+Math.round(n).toLocaleString("en-IN");
+function updateFare(){
+ const s=$("service").value,local=s==="local",out=s==="oneway"||s==="round";
+ $("packageField").hidden=!local;$("distanceField").hidden=!out;$("stateField").hidden=!(out||s==="tempo");
+ $("km").required=out;
+ if(local){const p=$("package").selectedOptions[0];$("fareTitle").textContent="Chennai Local Package";$("fareAmount").textContent=money(Number($("package").value));$("fareInfo").textContent=p.dataset.label+" · Extra KM ₹12 · Extra Hour ₹200. Toll and Parking extra."}
+ else if(out){const km=Math.max(0,Number($("km").value||0)),round=s==="round",rate=round?17:20;const state=$("destinationState").value;const extra=state==="Tamil Nadu"?"Toll and Parking extra.":"Toll, Parking and applicable State Permit extra.";
+  $("fareTitle").textContent=round?"Outstation Round Trip Estimate":"Outstation One Way Estimate";$("fareAmount").textContent=km?money(km*(round?2:1)*rate+500):"Enter KM";
+  $("fareInfo").textContent=(round?"Round trip":"One way")+" · "+rate+" / KM"+(round?" × 2":"")+" + Driver Bata ₹500. "+extra}
+ else{$("fareTitle").textContent=s==="airport"?"Airport Booking":"Tempo Traveller Booking";$("fareAmount").textContent="Fare on request";$("fareInfo").textContent="Our team will contact you to confirm vehicle availability and fare."}
+}
+["service","package","km","destinationState"].forEach(id=>$(id).addEventListener("change",updateFare));
+$("km").addEventListener("input",updateFare);
+$("date").min=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);updateFare();
+$("bookingForm").addEventListener("submit",async e=>{
+ e.preventDefault();const s=$("service").value,out=s==="oneway"||s==="round",km=Number($("km").value||0),phone=$("phone").value.trim();
+ if(out&&(!Number.isFinite(km)||km<1)){alert("Please enter the one-way distance in KM.");return}
+ if(!/^[0-9]{10}$/.test(phone)){alert("Enter a valid 10-digit mobile number.");return}
+ const state=$("destinationState").value,round=s==="round",p=$("package").selectedOptions[0];
+ const fare=s==="local"?Number($("package").value):out?km*(round?2:1)*(round?17:20)+500:null;
+ const code="OMT-"+Date.now().toString(36).toUpperCase(),trackingCode=crypto.randomUUID();
+ const serviceNames={local:"Chennai Local",oneway:"Outstation One Way",round:"Outstation Round Trip",airport:"Airport Pickup & Drop",tempo:"Tempo Traveller"};
+ let detail=s==="local"?p.dataset.label+"; Extra KM ₹12; Extra Hour ₹200; Toll and Parking extra":out?(round?"Round Trip":"One Way")+" "+km+" KM; Rate ₹"+(round?17:20)+"/KM; Driver Bata ₹500; "+(state==="Tamil Nadu"?"Toll and Parking extra":"Toll, Parking and applicable State Permit extra"):s==="airport"?"Airport pickup/drop; fare and vehicle to be confirmed":"Tempo Traveller request; destination state: "+state+"; fare to be confirmed";
+ if($("notes").value.trim())detail+=" | Notes: "+$("notes").value.trim();
+ const payload={booking_id:code,tracking_code:trackingCode,customer_name:$("name").value.trim(),phone,customer_phone:phone,service:serviceNames[s],vehicle:$("vehicle").value,pickup_location:$("pickup").value.trim(),drop_location:$("drop").value.trim(),booking_date:$("date").value,pickup_date:$("date").value,booking_time:$("time").value,pickup_time:$("time").value,passengers:Number($("passengers").value),trip_type:s,estimated_fare:fare,requirements:detail,status:"pending"};
+ const btn=$("submitBtn"),note=$("notice");btn.disabled=true;btn.textContent="Submitting…";note.style.display="none";
+ try{
+  if(!db)throw new Error("Server connection unavailable.");
+  const {error}=await db.from("bookings").insert(payload);if(error)throw error;
+  $("trackBookingId").value=code;$("trackPhone").value=phone;$("trackCode").value=trackingCode;
+  note.style.display="block";note.textContent="Booking request submitted successfully!\nBooking ID: "+code+"\nTracking Code: "+trackingCode+"\nPlease save these details. Our team will contact you if fare confirmation is needed.";
+  const msg="OM MURUGA TRAVELS Booking\nBooking ID: "+code+"\nTracking Code: "+trackingCode+"\nName: "+payload.customer_name+"\nPhone: "+phone+"\nService: "+serviceNames[s]+"\nVehicle: "+payload.vehicle+"\nPickup: "+payload.pickup_location+"\nDrop: "+payload.drop_location+"\nDate/Time: "+payload.booking_date+" "+payload.booking_time+"\nPassengers: "+payload.passengers+"\nEstimated fare: "+(fare===null?"To be confirmed":money(fare))+"\n"+detail;
+  window.open("https://wa.me/919159703458?text="+encodeURIComponent(msg),"_blank","noopener");
+  $("bookingForm").reset();updateFare();
+ }catch(err){
+  note.style.display="block";note.textContent="Booking could not be saved: "+(err.message||"Please contact support.");
+  const a=document.createElement("a");a.href="https://wa.me/919159703458?text="+encodeURIComponent("OM MURUGA TRAVELS booking request. Name: "+payload.customer_name+", Phone: "+phone+", Pickup: "+payload.pickup_location+", Drop: "+payload.drop_location);a.target="_blank";a.rel="noopener";a.textContent="Send request through WhatsApp";note.appendChild(document.createElement("br"));note.appendChild(a);
+ }finally{btn.disabled=false;btn.textContent="SUBMIT BOOKING / முன்பதிவு செய்க"}
+});
+$("trackBtn").addEventListener("click",async()=>{
+ const id=$("trackBookingId").value.trim(),phone=$("trackPhone").value.trim(),token=$("trackCode").value.trim(),box=$("trackResult"),btn=$("trackBtn");
+ box.style.display="block";box.textContent="Checking booking status…";
+ if(!id||!/^[0-9]{10}$/.test(phone)||!token){box.textContent="Booking ID, mobile number and Tracking Code மூன்றையும் உள்ளிடுங்கள்.";return}
+ if(!db){box.textContent="Server connection unavailable. Call 9159703458.";return}
+ btn.disabled=true;
+ try{
+  const {data,error}=await db.rpc("get_booking_status",{p_tracking_code:token});if(error)throw error;
+  const row=Array.isArray(data)?data[0]:data;if(!row||!row.status){box.textContent="Booking not found. Please check the details.";return}
+  const status=String(row.status).toLowerCase(),labels={pending:"Pending – Booking received",accepted:"Accepted – Driver accepted your booking",started:"Started – Your trip has started",completed:"Completed – Your trip is completed",rejected:"Rejected – Please contact support"};
+  box.textContent="Booking Status: "+(labels[status]||status);
+  const {data:loc,error:locError}=await db.rpc("get_customer_driver_location",{p_booking_id:id,p_phone:phone});
+  if(!locError&&loc){const point=Array.isArray(loc)?loc[0]:loc,lat=point&&(point.latitude??point.lat),lng=point&&(point.longitude??point.lng);
+   if(lat!=null&&lng!=null){const a=document.createElement("a");a.href="https://www.google.com/maps?q="+lat+","+lng;a.target="_blank";a.rel="noopener";a.textContent="Open Driver Location in Google Maps";a.style.display="block";a.style.marginTop="10px";box.appendChild(document.createElement("br"));box.appendChild(a)}
+   else box.textContent+="\nDriver GPS location is not available yet."}
+  else box.textContent+="\nDriver GPS location is not available yet.";
+ }catch(err){box.textContent="Tracking error: "+(err.message||"Please call 9159703458.")}
+ finally{btn.disabled=false}
+});
+</script>
+</body>
+</html>
