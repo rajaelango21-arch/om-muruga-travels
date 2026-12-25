@@ -1,57 +1,37 @@
 <!doctype html>
 <html lang="ta">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#6b1828">
-<title>OM MURUGA TRAVELS | Customer App</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#8b6410">
+<title>OM MURUGA TRAVELS | Royal Premium Customer App</title>
 <style>
-:root{--mustard:#d6a928;--mustard-dark:#a97912;--gold:#c69a3a;--gold-light:#f2d98e;--cream:#fff8e8;--paper:#fffdf7;--maroon:#641526;--maroon2:#831f34;--ink:#35291e;--muted:#756653}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f6edda;color:var(--ink);font-family:Arial,"Noto Sans Tamil",sans-serif}
-.app{max-width:760px;margin:auto;min-height:100vh;background:var(--cream);box-shadow:0 0 28px #50320f18}
-.hero{background:linear-gradient(145deg,#f8e8b8 0%,#dfb83e 52%,#c89522 100%);padding:15px 15px 0;text-align:center;border-bottom:5px solid var(--gold)}
-.eyebrow{font-size:10px;letter-spacing:2.5px;font-weight:900;color:#6a4319}
-.brand{font-family:Georgia,serif;font-size:clamp(27px,7vw,39px);font-weight:900;letter-spacing:.5px;color:var(--maroon);margin:5px 0;text-shadow:0 1px #fff8df}
-.tagline{font-family:Georgia,serif;font-size:15px;font-style:italic;font-weight:bold;color:#5a351b;margin:4px 0 10px}
-.art-wrap{max-width:680px;margin:0 auto 12px;padding:6px;background:linear-gradient(135deg,#fff4cf,#c08c23);border:1px solid #a97820;border-radius:16px;box-shadow:0 5px 14px #63410f24}
-.art-wrap img{display:block;width:100%;height:auto;max-height:205px;object-fit:contain;border-radius:11px;background:#fff8e8}
-.location{background:linear-gradient(90deg,#641526,#8a2035);color:#fff4d2;margin:0 -15px;padding:10px 14px;font-weight:800;font-size:13px}
-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:#fffdf7;padding:9px 10px;border-bottom:1px solid #e4d2a6;position:sticky;top:0;z-index:5}
-nav button{border:0;border-right:1px solid #eadbb8;background:transparent;color:var(--maroon);font-weight:850;font-size:12px;padding:7px 2px}
-nav button:last-child{border:0}nav button.active{color:#fff7e3;background:var(--maroon);border-radius:12px}
-nav .ico{display:block;font-size:21px;margin-bottom:3px}
-main{padding:13px 13px 22px}
-.welcome{text-align:center;padding:7px 3px 11px}
-.welcome h2{font-family:Georgia,serif;color:var(--maroon);font-size:clamp(21px,5vw,27px);margin:4px 0}
-.welcome p{margin:4px 0;color:#75542b;font-size:13px;font-weight:700}
-.quick{background:linear-gradient(145deg,#fffdf7,#fff1c9);border:1.5px solid var(--gold);border-radius:20px;padding:14px;margin:0 0 15px;box-shadow:0 5px 15px #75501812}
-.quick-title{font-weight:900;color:var(--maroon);font-size:16px;margin-bottom:10px}
-.field{margin-bottom:10px}.field label{display:block;color:var(--maroon);font-weight:850;font-size:13px;margin-bottom:5px}
-input,select,textarea{width:100%;border:1.5px solid #d9c28a;border-radius:12px;background:#fffefa;padding:12px;font-size:15px;color:var(--ink);min-height:45px;outline:none}
-input:focus,select:focus,textarea:focus{border-color:var(--mustard-dark);box-shadow:0 0 0 3px #d6a92825}
-.primary{width:100%;border:2px solid #e6c66b;border-radius:15px;background:linear-gradient(100deg,#641526,#8c2138);color:#fff6df;padding:15px 12px;font-size:18px;font-weight:900;box-shadow:0 4px 0 #4b0e1b;cursor:pointer}
-.section-head{display:flex;align-items:center;gap:9px;margin:17px 2px 10px;color:var(--maroon)}
-.section-head strong{font-family:Georgia,serif;font-size:19px;white-space:nowrap}.section-head span{height:1px;background:var(--gold);flex:1}
-.services{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-.service{border:1.5px solid #d6ad4f;border-radius:16px;background:linear-gradient(145deg,#fffdf6,#f9e7b5);min-height:92px;padding:11px 5px;color:var(--maroon);font-weight:900;font-size:12px;box-shadow:0 3px 8px #6c471418;cursor:pointer}
-.service .ico{display:block;font-size:26px;margin-bottom:5px}.service.selected{background:linear-gradient(145deg,#74182c,#51101f);color:#fff2d0;border-color:#e1bd60}
-.vehicles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.vehicle{border:1.5px solid #d6ad4f;border-radius:17px;background:linear-gradient(#fffefa,#fff0c9);padding:9px;text-align:center;color:var(--maroon);box-shadow:0 3px 9px #6c471414}
-.vehicle img{width:100%;height:100px;object-fit:contain;display:block;margin:0 auto 5px}.vehicle b{display:block;font-size:14px}.vehicle small{display:block;color:#745a34;font-weight:700;margin-top:3px}
-.panel{background:var(--paper);border:1.5px solid var(--gold);border-radius:19px;overflow:hidden;margin:0 0 15px;box-shadow:0 5px 16px #65420e12}
-.panel-head{background:linear-gradient(90deg,#641526,#852038);color:#fff5dc;text-align:center;padding:14px;font-weight:900;font-size:17px}
-.panel-body{padding:14px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.fare{background:#fff1bd;border:1.5px solid var(--gold);border-radius:14px;padding:12px;margin:12px 0}
-.fare strong{color:var(--maroon)}.amount{font:900 27px Georgia,serif;color:var(--maroon);margin:5px 0}.hint{font-size:12px;line-height:1.5;color:#755e3c}
-.secondary{width:100%;border:1.5px solid var(--gold);border-radius:13px;background:linear-gradient(#f6df9c,#e5bf5c);color:#542a17;padding:13px;font-size:15px;font-weight:900;margin-top:8px}
-footer{background:linear-gradient(110deg,#51101f,#7b1a30);border-top:5px solid #d5ad4b;color:#fff4d7;text-align:center;padding:19px 12px;line-height:1.7;font-weight:750}
-footer strong{display:block;color:#f4d67d;font:900 24px Georgia,serif}
+:root{--mustard:#d5a62b;--mustard2:#f0cf70;--gold:#bd8c25;--goldlight:#f6e5ad;--ivory:#fff9e9;--paper:#fffdf7;--maroon:#581426;--maroon2:#7b2035;--ink:#33261b;--muted:#806d52;--line:#e6cf91}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#eadfbe;color:var(--ink);font-family:Arial,"Noto Sans Tamil",sans-serif}.app{max-width:760px;margin:auto;min-height:100vh;background:var(--ivory);box-shadow:0 0 35px #3b250f24}
+.hero{padding:14px 14px 0;text-align:center;background:linear-gradient(145deg,#fff1b8 0%,#e9bd48 48%,#c99220 100%);border-bottom:5px solid var(--gold)}
+.eyebrow{font-size:10px;letter-spacing:2.4px;font-weight:900;color:#6b4617}.brand{font:900 clamp(27px,7vw,39px) Georgia,serif;letter-spacing:.4px;color:var(--maroon);margin:5px 0;text-shadow:0 1px #fff7d9}.tagline{font:italic 700 15px Georgia,serif;color:#5a351b;margin:4px 0 10px}
+.art-wrap{max-width:680px;margin:0 auto 11px;padding:6px;background:linear-gradient(135deg,#fff5d5,#b9841d);border:1.5px solid #986b18;border-radius:17px;box-shadow:0 6px 16px #54380f2b}.art-wrap img{display:block;width:100%;height:auto;max-height:210px;object-fit:contain;border-radius:11px;background:#fff8e8}
+.location{margin:0 -14px;background:linear-gradient(90deg,#51101f,#81243a);color:#fff2cb;padding:10px;font-weight:800;font-size:13px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);position:sticky;top:0;z-index:10;background:#fffdf7;border-bottom:1px solid var(--line);box-shadow:0 3px 10px #4a2d1012;padding:8px 7px}
+nav button{border:0;border-right:1px solid #eadbb8;background:transparent;color:var(--maroon);font-weight:900;font-size:11px;padding:6px 2px;cursor:pointer}nav button:last-child{border:0}nav button.active{background:linear-gradient(135deg,#6a172b,#48101d);color:#fff2ce;border-radius:12px}.navico{display:block;font-size:21px;margin-bottom:3px}
+main{padding:13px 13px 22px}.welcome{text-align:center;padding:8px 3px 12px}.welcome h2{font:900 clamp(21px,5vw,27px) Georgia,serif;color:var(--maroon);margin:4px 0}.welcome p{margin:5px 0;color:#74552c;font-size:13px;font-weight:700}
+.quick,.vehicle,.service,.panel{background:var(--paper);border:1.5px solid var(--gold);border-radius:19px;box-shadow:0 6px 17px #6c49151a}
+.quick{padding:15px;margin-bottom:16px;background:linear-gradient(145deg,#fffefa,#fff0c4)}.quick-title{font-weight:900;color:var(--maroon);font-size:16px;margin-bottom:11px}
+.field{margin-bottom:11px}.field label{display:block;color:var(--maroon);font-weight:850;font-size:13px;margin-bottom:5px}
+input,select,textarea{width:100%;min-height:46px;border:1.5px solid #d7c18b;border-radius:12px;background:#fffefa;padding:11px 12px;font:15px Arial,"Noto Sans Tamil",sans-serif;color:var(--ink);outline:none}input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px #d5a62b2a}textarea{min-height:75px}
+.primary{width:100%;border:2px solid #e6c66b;border-radius:15px;background:linear-gradient(100deg,#541224,#87233b);color:#fff5dc;padding:15px 12px;font-size:17px;font-weight:900;box-shadow:0 4px 0 #3e0c19;cursor:pointer}.primary:disabled{opacity:.6}
+.section-head{display:flex;align-items:center;gap:9px;margin:18px 2px 10px;color:var(--maroon)}.section-head strong{font:900 19px Georgia,serif;white-space:nowrap}.section-head span{height:1px;background:var(--gold);flex:1}
+.services{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.service{min-height:92px;padding:10px 5px;color:var(--maroon);font-weight:900;font-size:12px;background:linear-gradient(145deg,#fffdf7,#f7e5b2);cursor:pointer}.service .ico{display:block;font-size:25px;margin-bottom:5px}.service.selected{background:linear-gradient(145deg,#75182e,#4d101f);color:#fff1c9;border-color:#e5c269}
+.vehicles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.vehicle{padding:12px 8px;text-align:center;background:linear-gradient(145deg,#fffefa,#fff0c7);color:var(--maroon)}.vehicle .carico{font-size:39px;line-height:1.25}.vehicle b{display:block;font-size:14px;margin-top:5px}.vehicle small{display:block;color:#765b32;font-weight:750;margin-top:4px}
+.panel{overflow:hidden;margin-bottom:15px}.panel-head{background:linear-gradient(90deg,#551326,#81243a);color:#fff3d4;text-align:center;padding:14px;font-weight:900;font-size:17px}.panel-body{padding:15px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fare{background:#fff0bd;border:1.5px solid var(--gold);border-radius:14px;padding:12px;margin:12px 0}.fare strong{color:var(--maroon)}.amount{font:900 27px Georgia,serif;color:var(--maroon);margin:5px 0}.hint{font-size:12px;line-height:1.55;color:#755e3c}.secondary{width:100%;border:1.5px solid var(--gold);border-radius:13px;background:linear-gradient(#f6df9c,#e5bf5c);color:#542a17;padding:13px;font-size:15px;font-weight:900;margin-top:8px}
+.notice{display:none;margin-top:12px;padding:12px;border-radius:12px;background:#f8f0d8;border:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}.notice a{color:var(--maroon);font-weight:900}
+footer{background:linear-gradient(110deg,#4b0e1c,#7a1b31);border-top:5px solid #d5ad4b;color:#fff4d7;text-align:center;padding:20px 12px;line-height:1.8;font-weight:750}footer strong{display:block;color:#f4d67d;font:900 25px Georgia,serif}
 .hidden{display:none!important}
-@media(max-width:480px){main{padding:10px}.art-wrap img{max-height:170px}.services{gap:7px}.service{min-height:84px;font-size:11px}.vehicle img{height:82px}.grid2{grid-template-columns:1fr}}
+@media(max-width:480px){main{padding:10px}.art-wrap img{max-height:175px}.services{gap:7px}.service{min-height:84px;font-size:11px}.grid2{grid-template-columns:1fr}.vehicle .carico{font-size:34px}}
 </style>
 </head>
 <body><div class="app">
-<header class="hero"><div class="eyebrow">ROYAL PREMIUM TRAVEL EXPERIENCE</div><div class="brand">OM MURUGA TRAVELS</div><div class="tagline">Safe Journeys, Affordable Rides</div><div class="art-wrap"><img src="OM_MURUGA_TRAVELS_Final_Artwork.png" alt="OM MURUGA TRAVELS destination and white car artwork"></div><div class="location">📍 Chennai, Tamil Nadu</div></header>
-<nav><button class="active" data-page="home"><span class="ico">⌂</span>HOME</button><button data-page="booking"><span class="ico">🚘</span>BOOK</button><button data-page="trips"><span class="ico">🎟</span>MY TRIPS</button><button data-page="contact"><span class="ico">☎</span>CONTACT</button></nav>
+<header class="hero"><div class="eyebrow">ROYAL PREMIUM TRAVEL EXPERIENCE</div><div class="brand">OM MURUGA TRAVELS</div><div class="tagline">Safe Journeys, Affordable Rides</div><div class="art-wrap"><img src="OM_MURUGA_TRAVELS_Final_Artwork.png" alt="OM MURUGA TRAVELS destination collage and white Swift Dzire"></div><div class="location">📍 Chennai, Tamil Nadu</div></header>
+<nav><button class="active" data-page="home"><span class="navico">⌂</span>HOME</button><button data-page="booking"><span class="navico">🚘</span>BOOK</button><button data-page="trips"><span class="navico">🎟</span>MY TRIPS</button><button data-page="account"><span class="navico">☻</span>ACCOUNT</button></nav>
 <main>
 <section id="home">
 <div class="welcome"><h2>Welcome to OM MURUGA TRAVELS</h2><p>Your journey starts here · உங்கள் பயணம் இங்கே தொடங்குகிறது</p></div>
@@ -62,38 +42,61 @@ footer strong{display:block;color:#f4d67d;font:900 24px Georgia,serif}
 </div>
 <div class="section-head"><strong>Choose Your Vehicle</strong><span></span></div>
 <div class="vehicles">
-<div class="vehicle"><img src="https://images.unsplash.com/photo-1590362891991-f776e747a588?w=500&auto=format&fit=crop" alt="Sedan"><b>Swift Dzire Sedan</b><small>4 Seater</small></div>
-<div class="vehicle"><img src="https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?w=500&auto=format&fit=crop" alt="SUV"><b>SUV / Ertiga</b><small>6–7 Seater</small></div>
-<div class="vehicle"><img src="https://images.unsplash.com/photo-1563720223185-11003d516935?w=500&auto=format&fit=crop" alt="Innova"><b>Innova</b><small>7 Seater</small></div>
-<div class="vehicle"><img src="https://images.unsplash.com/photo-1563720223185-11003d516935?w=500&auto=format&fit=crop" alt="Innova Crysta"><b>Innova Crysta</b><small>Premium · 7 Seater</small></div>
-<div class="vehicle"><img src="https://images.unsplash.com/photo-1570125909232-eb263c188f7e?w=500&auto=format&fit=crop" alt="Tempo Traveller"><b>Tempo Traveller</b><small>12 / 14 / 17 Seater</small></div>
+<div class="vehicle"><div class="carico">🚘</div><b>Swift Dzire Sedan</b><small>4 Seater</small></div>
+<div class="vehicle"><div class="carico">🚙</div><b>SUV / Ertiga</b><small>6–7 Seater</small></div>
+<div class="vehicle"><div class="carico">🚐</div><b>Innova / Innova Crysta</b><small>7 Seater · Premium</small></div>
+<div class="vehicle"><div class="carico">🚍</div><b>Tempo Traveller</b><small>12 / 14 / 17 Seater</small></div>
 </div>
 </section>
 <section id="booking" class="panel hidden"><div class="panel-head">பயண முன்பதிவு / BOOK YOUR RIDE</div><div class="panel-body">
+<form id="bookingForm">
 <div class="field"><label for="service">Service Type / பயண வகை</label><select id="service"><option>One Way</option><option>Round Trip</option><option>Chennai Local</option><option>Airport Pickup & Drop</option><option>Outstation</option><option>Tempo Traveller</option></select></div>
 <div class="field"><label for="vehicle">Vehicle / வாகனம்</label><select id="vehicle"><option>Swift Dzire Sedan – 4 Seater</option><option>SUV / Ertiga – 6–7 Seater</option><option>Innova – 7 Seater</option><option>Innova Crysta – Premium 7 Seater</option><option>Tempo Traveller – 12 Seater</option><option>Tempo Traveller – 14 Seater</option><option>Tempo Traveller – 17 Seater</option></select></div>
-<div class="grid2"><div class="field"><label for="name">Name / பெயர்</label><input id="name" required placeholder="Your name"></div><div class="field"><label for="phone">Mobile / மொபைல்</label><input id="phone" type="tel" inputmode="numeric" maxlength="10" required placeholder="10-digit number"></div></div>
+<div class="field" id="packageField"><label for="package">Chennai Local Package</label><select id="package"><option value="1500">5 Hours / 50 KM – ₹1,500</option><option value="2800">10 Hours / 100 KM – ₹2,800</option><option value="3500">12 Hours / 150 KM – ₹3,500</option></select></div>
+<div class="grid2"><div class="field"><label for="name">Name / பெயர்</label><input id="name" required maxlength="100" autocomplete="name" placeholder="Your name"></div><div class="field"><label for="phone">Mobile / மொபைல்</label><input id="phone" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required autocomplete="tel" placeholder="10-digit number"></div></div>
 <div class="grid2"><div class="field"><label for="passengers">Passengers / பயணிகள்</label><select id="passengers"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>12</option><option>14</option><option>17</option></select></div><div class="field"><label for="date">Pickup Date / தேதி</label><input id="date" type="date" required></div></div>
 <div class="field"><label for="time">Pickup Time / நேரம்</label><input id="time" type="time" required></div>
-<div class="field"><label for="pickup">Pickup Location / ஏறும் இடம்</label><input id="pickup" required placeholder="Pickup address"></div><div class="field"><label for="drop">Drop Location / இறங்கும் இடம்</label><input id="drop" required placeholder="Destination"></div>
-<div class="field"><label for="notes">Additional Notes / கூடுதல் தகவல்</label><textarea id="notes" placeholder="Optional"></textarea></div>
-<div class="fare"><strong>Fare Information</strong><div class="amount" id="fareAmount">Fare on request</div><div class="hint" id="fareInfo">Our team will confirm the fare based on your trip.</div></div>
-<button class="primary" id="send">SEND BOOKING TO WHATSAPP</button><p class="hint">WhatsApp opens with your booking details. Tap Send in WhatsApp to submit your request.</p>
-</div></section>
-<section id="trips" class="panel hidden"><div class="panel-head">MY TRIPS / எனது பயணங்கள்</div><div class="panel-body"><p>உங்கள் Booking விவரங்கள் மற்றும் பயண நிலைக்கு எங்களைத் தொடர்புகொள்ளுங்கள்.</p><button class="primary" id="checkTrip">CHECK BOOKING ON WHATSAPP</button></div></section>
-<section id="contact" class="panel hidden"><div class="panel-head">CUSTOMER SUPPORT</div><div class="panel-body" style="text-align:center"><h2 style="color:#641526">24×7 Support</h2><div class="amount">9159703458</div><button class="primary" id="call">CALL NOW</button><button class="secondary" id="wa">WHATSAPP US</button></div></section>
+<div class="field"><label for="pickup">Pickup Location / ஏறும் இடம்</label><input id="pickup" required maxlength="250" placeholder="Pickup address"></div><div class="field"><label for="drop">Drop Location / இறங்கும் இடம்</label><input id="drop" required maxlength="250" placeholder="Destination"></div>
+<div class="grid2"><div class="field" id="kmField"><label for="km">One-way Distance (KM)</label><input id="km" type="number" min="1" step="1" inputmode="numeric" placeholder="Enter KM"></div><div class="field" id="stateField"><label for="state">Destination State</label><select id="state"><option>Tamil Nadu</option><option>Kerala</option><option>Karnataka</option><option>Andhra Pradesh</option><option>Telangana</option><option>Puducherry</option><option>Other State</option></select></div></div>
+<div class="field"><label for="notes">Additional Notes / கூடுதல் தகவல்</label><textarea id="notes" maxlength="1000" placeholder="Optional requirements"></textarea></div>
+<div class="fare"><strong>Fare Information</strong><div class="amount" id="fareAmount">₹1,500</div><div class="hint" id="fareInfo">5h/50km · Extra KM ₹12 · Extra Hour ₹200 · Toll and Parking extra.</div></div>
+<button class="primary" id="send" type="submit">SUBMIT BOOKING / முன்பதிவு செய்க</button><p class="hint">Booking request will be saved. WhatsApp will open with the details; tap Send there to notify our team.</p><div id="notice" class="notice" role="status" aria-live="polite"></div>
+</form></div></section>
+<section id="trips" class="panel hidden"><div class="panel-head">MY TRIPS / எனது பயணங்கள்</div><div class="panel-body"><p class="hint">Booking ID, mobile number and Tracking Code உள்ளிட்டு உங்கள் பயண நிலையைப் பார்க்கலாம்.</p><div class="field"><label for="trackId">Booking ID</label><input id="trackId" placeholder="OMT-XXXXXXXX"></div><div class="field"><label for="trackPhone">Mobile Number</label><input id="trackPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number"></div><div class="field"><label for="trackCode">Tracking Code</label><input id="trackCode" placeholder="Tracking Code"></div><button class="primary" id="trackBtn">TRACK MY BOOKING</button><div id="trackResult" class="notice" role="status" aria-live="polite"></div></div></section>
+<section id="account" class="panel hidden"><div class="panel-head">ACCOUNT / CUSTOMER SUPPORT</div><div class="panel-body" style="text-align:center"><h2 style="color:#581426">24×7 Customer Support</h2><div class="amount">9159703458</div><p class="hint">OM MURUGA TRAVELS · Chennai, Tamil Nadu</p><a href="tel:+919159703458"><button class="primary" type="button">CALL NOW</button></a><a href="https://wa.me/919159703458" target="_blank" rel="noopener"><button class="secondary" type="button">WHATSAPP US</button></a></div></section>
 </main>
-<footer>24×7 CUSTOMER SUPPORT<strong>9159703458</strong>OM MURUGA TRAVELS<br>Chennai · Tamil Nadu</footer>
+<footer>24×7 CUSTOMER SUPPORT<strong>9159703458</strong>OM MURUGA TRAVELS<br>Safe Journeys, Affordable Rides<br>Chennai · Tamil Nadu</footer>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const pages=["home","booking","trips","contact"];function showPage(p){pages.forEach(x=>document.getElementById(x).classList.toggle("hidden",x!==p));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===p));window.scrollTo({top:0,behavior:"smooth"})}
+"use strict";
+const SUPABASE_URL="https://qlczdkjlqjzdrsjocljq.supabase.co";
+const SUPABASE_KEY="sb_publishable_4KAFm3COHyuaAbT5lCJobA_9FdDD2Sm";
+const $=id=>document.getElementById(id);let db=null;
+try{if(window.supabase)db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)}catch(e){console.error(e)}
+const pages=["home","booking","trips","account"];
+function showPage(p){pages.forEach(x=>$(x).classList.toggle("hidden",x!==p));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===p));window.scrollTo({top:0,behavior:"smooth"})}
 document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
-document.getElementById("quickBook").onclick=()=>{document.getElementById("pickup").value=document.getElementById("quickPickup").value;document.getElementById("drop").value=document.getElementById("quickDrop").value;showPage("booking")};
-document.querySelectorAll("[data-service]").forEach(b=>b.onclick=()=>{document.getElementById("service").value=b.dataset.service;showPage("booking")});
-document.getElementById("date").min=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
-function updateFare(){const s=document.getElementById("service").value;if(s==="Chennai Local"){document.getElementById("fareAmount").textContent="₹1,500 / ₹2,800 / ₹3,500";document.getElementById("fareInfo").textContent="5h/50km ₹1,500 · 10h/100km ₹2,800 · 12h/150km ₹3,500. Extra KM ₹12, Extra Hour ₹200. Toll and Parking extra."}else if(s==="One Way"||s==="Outstation"||s==="Round Trip"){document.getElementById("fareAmount").textContent="₹20 / KM (One Way)";document.getElementById("fareInfo").textContent="Round Trip rate ₹17/KM + Driver Bata ₹500. Toll and Parking extra in Tamil Nadu; other states also applicable State Permit extra."}else{document.getElementById("fareAmount").textContent="Fare on request";document.getElementById("fareInfo").textContent="Our team will confirm the fare and vehicle availability."}}
-document.getElementById("service").addEventListener("change",updateFare);updateFare();
-document.getElementById("send").onclick=()=>{const v=id=>document.getElementById(id).value.trim();if(!v("name")||!/^[0-9]{10}$/.test(v("phone"))||!v("date")||!v("time")||!v("pickup")||!v("drop")){alert("Please complete all required fields and enter a valid 10-digit mobile number.");return}const msg=["OM MURUGA TRAVELS - NEW BOOKING","Customer: "+v("name"),"Mobile: "+v("phone"),"Service: "+v("service"),"Vehicle: "+v("vehicle"),"Passengers: "+v("passengers"),"Date: "+v("date"),"Time: "+v("time"),"Pickup: "+v("pickup"),"Drop: "+v("drop"),"Notes: "+v("notes")].join("\n");window.open("https://wa.me/919159703458?text="+encodeURIComponent(msg),"_blank")};
-document.getElementById("checkTrip").onclick=()=>window.open("https://wa.me/919159703458?text="+encodeURIComponent("வணக்கம், எனது Booking நிலையைத் தெரிவிக்கவும்."),"_blank");
-document.getElementById("call").onclick=()=>location.href="tel:+919159703458";document.getElementById("wa").onclick=()=>window.open("https://wa.me/919159703458","_blank");
+$("quickBook").onclick=()=>{$("pickup").value=$("quickPickup").value;$("drop").value=$("quickDrop").value;showPage("booking")};
+document.querySelectorAll("[data-service]").forEach(b=>b.onclick=()=>{$("service").value=b.dataset.service;updateFare();document.querySelectorAll("[data-service]").forEach(x=>x.classList.toggle("selected",x===b));showPage("booking")});
+$("date").min=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
+function updateFare(){const s=$("service").value,local=s==="Chennai Local",out=s==="One Way"||s==="Outstation"||s==="Round Trip",round=s==="Round Trip";$("packageField").classList.toggle("hidden",!local);$("kmField").classList.toggle("hidden",!out);$("km").required=out;
+if(local){$("fareAmount").textContent="₹"+Number($("package").value).toLocaleString("en-IN");$("fareInfo").textContent="Extra KM ₹12 · Extra Hour ₹200 · Toll and Parking extra."}
+else if(out){const km=Number($("km").value||0),rate=round?17:20;$("fareAmount").textContent=km?"₹"+Math.round(km*(round?2:1)*rate+500).toLocaleString("en-IN"):"Enter KM";$("fareInfo").textContent=(round?"Round Trip":"One Way")+" · ₹"+rate+"/KM"+(round?" × 2":"")+" + Driver Bata ₹500. "+($("state").value==="Tamil Nadu"?"Toll and Parking extra.":"Toll, Parking and applicable State Permit extra.")}
+else{$("fareAmount").textContent="Fare on request";$("fareInfo").textContent="Our team will confirm vehicle availability and fare."}}
+["service","package","km","state"].forEach(id=>$(id).addEventListener("change",updateFare));$("km").addEventListener("input",updateFare);updateFare();
+$("bookingForm").addEventListener("submit",async e=>{e.preventDefault();const s=$("service").value,phone=$("phone").value.trim(),km=Number($("km").value||0),round=s==="Round Trip",local=s==="Chennai Local",out=s==="One Way"||s==="Outstation"||round;if(!/^[0-9]{10}$/.test(phone)){alert("Enter a valid 10-digit mobile number.");return}if(out&&km<1){alert("Please enter the one-way distance in KM.");return}
+const code="OMT-"+Date.now().toString(36).toUpperCase(),trackingCode=crypto.randomUUID(),fare=local?Number($("package").value):out?km*(round?2:1)*(round?17:20)+500:null;
+const detail=local?"Chennai Local package; Extra KM ₹12; Extra Hour ₹200; Toll and Parking extra":out?(round?"Round Trip":"One Way")+" "+km+" KM; Driver Bata ₹500; "+($("state").value==="Tamil Nadu"?"Toll and Parking extra":"Toll, Parking and applicable State Permit extra"):s+"; fare to be confirmed";
+const payload={booking_id:code,tracking_code:trackingCode,customer_name:$("name").value.trim(),phone,customer_phone:phone,service:s,vehicle:$("vehicle").value,pickup_location:$("pickup").value.trim(),drop_location:$("drop").value.trim(),booking_date:$("date").value,pickup_date:$("date").value,booking_time:$("time").value,pickup_time:$("time").value,passengers:Number($("passengers").value),trip_type:local?"local":"outstation",estimated_fare:fare,requirements:detail+( $("notes").value.trim()?" | Notes: "+$("notes").value.trim():""),status:"pending"};
+const btn=$("send"),box=$("notice");btn.disabled=true;btn.textContent="Submitting…";box.style.display="none";
+try{if(!db)throw new Error("Server connection unavailable.");const {error}=await db.from("bookings").insert(payload);if(error)throw error;
+$("trackId").value=code;$("trackPhone").value=phone;$("trackCode").value=trackingCode;
+box.style.display="block";box.textContent="Booking request submitted successfully!\nBooking ID: "+code+"\nTracking Code: "+trackingCode+"\nPlease save these details.";
+const msg="OM MURUGA TRAVELS BOOKING\nBooking ID: "+code+"\nTracking Code: "+trackingCode+"\nName: "+payload.customer_name+"\nPhone: "+phone+"\nService: "+s+"\nVehicle: "+payload.vehicle+"\nPickup: "+payload.pickup_location+"\nDrop: "+payload.drop_location+"\nDate/Time: "+payload.booking_date+" "+payload.booking_time+"\nPassengers: "+payload.passengers+"\nEstimated Fare: "+(fare===null?"To be confirmed":"₹"+Math.round(fare).toLocaleString("en-IN"))+"\n"+detail;
+window.open("https://wa.me/919159703458?text="+encodeURIComponent(msg),"_blank","noopener");
+}catch(err){box.style.display="block";box.textContent="Booking could not be saved: "+(err.message||"Please contact support.");const a=document.createElement("a");a.href="https://wa.me/919159703458?text="+encodeURIComponent("OM MURUGA TRAVELS booking request. Name: "+payload.customer_name+", Mobile: "+phone+", Pickup: "+payload.pickup_location+", Drop: "+payload.drop_location);a.target="_blank";a.rel="noopener";a.textContent="Send booking request through WhatsApp";box.appendChild(document.createElement("br"));box.appendChild(a)}
+finally{btn.disabled=false;btn.textContent="SUBMIT BOOKING / முன்பதிவு செய்க"}});
+$("trackBtn").onclick=async()=>{const id=$("trackId").value.trim(),phone=$("trackPhone").value.trim(),token=$("trackCode").value.trim(),box=$("trackResult");box.style.display="block";box.textContent="Checking booking status…";if(!id||!/^[0-9]{10}$/.test(phone)||!token){box.textContent="Booking ID, 10-digit mobile number and Tracking Code மூன்றையும் உள்ளிடுங்கள்.";return}if(!db){box.textContent="Server connection unavailable. Call 9159703458.";return}
+try{const {data,error}=await db.rpc("get_booking_status",{p_tracking_code:token});if(error)throw error;const row=Array.isArray(data)?data[0]:data;if(!row||!row.status){box.textContent="Booking not found. Please check the details.";return}const status=String(row.status).toLowerCase(),labels={pending:"Pending – Booking received",accepted:"Accepted – Driver accepted your booking",started:"Started – Your trip has started",completed:"Completed – Your trip is completed",rejected:"Rejected – Please contact support"};box.textContent="Booking Status: "+(labels[status]||status);const {data:loc,error:locError}=await db.rpc("get_customer_driver_location",{p_booking_id:id,p_phone:phone});if(!locError&&loc){const point=Array.isArray(loc)?loc[0]:loc,lat=point&&(point.latitude??point.lat),lng=point&&(point.longitude??point.lng);if(lat!=null&&lng!=null){const a=document.createElement("a");a.href="https://www.google.com/maps?q="+lat+","+lng;a.target="_blank";a.rel="noopener";a.textContent="Open Driver Location in Google Maps";box.appendChild(document.createElement("br"));box.appendChild(a)}else box.textContent+="\nDriver GPS location is not available yet."}else box.textContent+="\nDriver GPS location is not available yet."}catch(err){box.textContent="Tracking error: "+(err.message||"Please call 9159703458.")}};
 </script></body></html>
