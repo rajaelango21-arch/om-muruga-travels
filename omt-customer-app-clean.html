@@ -8,7 +8,7 @@
 <style>html,body{margin:0;width:100%;height:100%;overflow:hidden}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}</style>
 </head>
 <body>
-<iframe id="app" src="omt-customer-app-approved.html?rentalfix=20261231c" title="OM MURUGA TRAVELS Customer App"></iframe>
+<iframe id="app" src="omt-customer-app-approved.html?rentalfix=20261231d" title="OM MURUGA TRAVELS Customer App"></iframe>
 <script>
 document.getElementById('app').addEventListener('load',function(){
  try{
@@ -89,6 +89,66 @@ document.getElementById('app').addEventListener('load',function(){
     };
    })();`;
    d.body.appendChild(patch);
+   const whatsappPatch=d.createElement('script');
+   whatsappPatch.textContent=`(function(){
+    const originalFetch=window.fetch.bind(window);
+    window.__omtLastBookingId='';
+    window.fetch=async function(input,init){
+     let requestInit=init;
+     try{
+      const url=typeof input==='string'?input:input.url;
+      if(url.includes('/rest/v1/bookings') && init && init.method==='POST'){
+       const headers=new Headers(init.headers||{});
+       headers.set('Prefer','return=representation');
+       requestInit={...init,headers};
+      }
+     }catch(e){}
+     const response=await originalFetch(input,requestInit);
+     try{
+      const url=typeof input==='string'?input:input.url;
+      if(url.includes('/rest/v1/bookings') && requestInit && requestInit.method==='POST' && response.ok){
+       const data=await response.clone().json();
+       if(Array.isArray(data)&&data[0]&&data[0].id!=null)window.__omtLastBookingId=String(data[0].booking_id||data[0].id);
+       else if(data&&data.id!=null)window.__omtLastBookingId=String(data.booking_id||data.id);
+      }
+     }catch(e){}
+     return response;
+    };
+    const submit=window.submitBooking;
+    window.submitBooking=async function(){
+     window.__omtLastBookingId='';
+     await submit();
+     const msg=document.getElementById('bookingMessage');
+     if(!msg || !msg.textContent.includes('Your booking request has been sent successfully'))return;
+     const profile=typeof readProfile==='function'?readProfile():{};
+     const value=id=>document.getElementById(id)?.value||'';
+     const service=value('type');
+     const vehicle=value('vehicle');
+     const packageHours=service==='Sedan Rental'?Number(value('rentalPackage')):0;
+     const packageText=packageHours?packageHours+' Hours / '+(packageHours*10)+' KM': '';
+     const fare=value('estimate');
+     const lines=[
+      '*OM MURUGA TRAVELS – NEW BOOKING*',
+      'Booking ID: '+(window.__omtLastBookingId||'Saved – ID not returned'),
+      'Customer Name: '+(profile.name||''),
+      'Mobile: '+(profile.phone||''),
+      'Trip Type: '+service,
+      'Pickup Location: '+value('pickup'),
+      'Drop Location: '+value('drop'),
+      'Travel Date: '+value('date'),
+      'Pickup Time: '+value('time'),
+      'Vehicle: '+vehicle,
+      packageText?'Rental Package: '+packageText:'',
+      'Passengers: '+value('passengers'),
+      'Payment Method: '+value('payment'),
+      'Fare Estimate: '+(fare||'Not calculated'),
+      'Additional Notes: '+value('notes')
+     ].filter(Boolean);
+     const url='https://wa.me/919159703458?text='+encodeURIComponent(lines.join('\\n'));
+     window.location.href=url;
+    };
+   })();`;
+   d.body.appendChild(whatsappPatch);
   }
  }catch(e){console.error('OMT Rental setup failed:',e);}
 });
