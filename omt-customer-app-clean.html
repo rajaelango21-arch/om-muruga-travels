@@ -312,23 +312,30 @@ document.getElementById('app').addEventListener('load',function(){
      const url=typeof input==='string'?input:(input&&input.url)||'';
      if(url.includes('/rest/v1/bookings')&&init&&init.method==='POST'){
       const headers=new Headers(init.headers||{});
-      headers.set('Prefer','return=representation');
-      // Public browser requests must use the publishable key in apikey only.
+      // A public INSERT does not need SELECT permission or a returned row.
+      headers.set('Prefer','return=minimal');
+      // Public browser requests use the publishable key in apikey only.
       headers.delete('Authorization');
-      init={...init,headers};
+      let payload={};
+      try{
+       payload=JSON.parse(init.body||'{}');
+       if(!payload.booking_id){
+        const day=String(payload.booking_date||new Date().toISOString().slice(0,10)).replace(/-/g,'');
+        const randomPart=(window.crypto&&typeof window.crypto.randomUUID==='function'?window.crypto.randomUUID().replace(/-/g,'').slice(0,8):Math.random().toString(36).slice(2,10)).toUpperCase();
+        payload.booking_id='OMT-'+day+'-'+randomPart;
+       }
+       init={...init,body:JSON.stringify(payload),headers};
+      }catch(e){
+       init={...init,headers};
+      }
       const response=await nativeFetch(input,init);
       if(response.ok){
        try{
-        const rows=await response.clone().json();
-        const row=Array.isArray(rows)?rows[0]:rows;
-        if(row){
-         window.localStorage.setItem('omt_last_booking_result_v1',JSON.stringify({
-          booking_id:row.booking_id||row.id||'',
-          id:row.id||null,
-          estimated_fare:row.estimated_fare??null
-         }));
-        }
-       }catch(e){console.warn('Could not read saved booking details',e);}
+        window.localStorage.setItem('omt_last_booking_result_v1',JSON.stringify({
+         booking_id:payload.booking_id||'',
+         estimated_fare:payload.estimated_fare??null
+        }));
+       }catch(e){console.warn('Could not store saved booking details',e);}
       }
       return response;
      }
