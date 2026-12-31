@@ -391,7 +391,7 @@ document.getElementById('app').addEventListener('load',function(){
        'Fare Estimate: '+fareText,
        'Additional Notes: '+before.notes
       ].filter(Boolean);
-      const url='https://api.whatsapp.com/send?phone=919159703458&text='+encodeURIComponent(lines.join('\n'));
+      const url='https://api.whatsapp.com/send?phone=919159703458&text='+encodeURIComponent(lines.join('\\n'));
       if(waTab)waTab.location.href=url;
       else alert('Booking saved. Browser blocked the WhatsApp tab. Please allow pop-ups for this app and try again.');
      }catch(error){
