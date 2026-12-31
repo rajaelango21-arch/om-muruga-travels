@@ -114,7 +114,7 @@ document.getElementById('app').addEventListener('load',function(){
       'Fare Estimate: '+(before.fare||'Not calculated'),
       'Additional Notes: '+before.notes
      ].filter(Boolean);
-     const url='https://wa.me/919159703458?text='+encodeURIComponent(lines.join('\\n'));
+     const url='https://api.whatsapp.com/send?phone=919159703458&text='+encodeURIComponent(lines.join('\\n'));
      const waTab=window.open('about:blank','_blank');
      try{
       await submit();
