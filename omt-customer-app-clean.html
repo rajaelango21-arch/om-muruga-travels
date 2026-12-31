@@ -188,7 +188,18 @@ document.getElementById('app').addEventListener('load',function(){
     const submit=window.submitBooking;
     window.submitBooking=async function(){
      const value=id=>document.getElementById(id)?.value||'';
-     const before={pickup:value('pickup'),drop:value('drop'),date:value('date'),time:value('time'),service:value('type'),vehicle:value('vehicle'),passengers:value('passengers'),payment:value('payment'),notes:value('notes'),fare:(value('type')==='Sedan Rental'?'₹'+({4:1200,8:2000,12:2600}[Number(value('rentalPackage'))]||0).toLocaleString('en-IN'):value('estimate')),packageHours:value('rentalPackage')};
+     const waTab=window.open('about:blank','_blank');
+     const clean=id=>value(id).trim();
+     // If the customer has not entered KM, estimate the driving distance from the entered locations.
+     if(clean('type')!=='Sedan Rental' && clean('type')!=='Chennai Local' && !Number(value('distanceKm')) && clean('pickup') && clean('drop')){
+      try{
+       const geocode=async q=>{const r=await window.fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(q+', India'));const a=await r.json();return a[0]?{lat:+a[0].lat,lon:+a[0].lon}:null;};
+       const a=await geocode(clean('pickup')),b=await geocode(clean('drop'));
+       if(a&&b){const route=await window.fetch('https://router.project-osrm.org/route/v1/driving/'+a.lon+','+a.lat+';'+b.lon+','+b.lat+'?overview=false');const j=await route.json();if(j.routes&&j.routes[0])document.getElementById('distanceKm').value=Math.max(1,Math.round(j.routes[0].distance/1000));}
+      }catch(e){console.warn('Automatic fare distance unavailable',e);}
+     }
+     if(typeof window.estimate==='function')window.estimate();
+     const before={pickup:clean('pickup'),drop:clean('drop'),date:clean('date'),time:clean('time'),service:clean('type'),vehicle:value('vehicle').trim(),passengers:clean('passengers'),payment:clean('payment'),notes:clean('notes'),fare:(clean('type')==='Sedan Rental'?'₹'+({4:1200,8:2000,12:2600}[Number(value('rentalPackage'))]||0).toLocaleString('en-IN'):clean('estimate')),packageHours:value('rentalPackage')};
      const profile=typeof readProfile==='function'?readProfile():{};
      const hours=before.service==='Sedan Rental'?Number(before.packageHours):0;
      const packageText=hours?hours+' Hours / '+(hours*10)+' KM':'';
@@ -212,7 +223,6 @@ document.getElementById('app').addEventListener('load',function(){
       'Additional Notes: '+before.notes
      ].filter(Boolean);
      const url='https://api.whatsapp.com/send?phone=919159703458&text='+encodeURIComponent(lines.join('\\n'));
-     const waTab=window.open('about:blank','_blank');
      try{
       await submit();
       const msg=document.getElementById('bookingMessage');
