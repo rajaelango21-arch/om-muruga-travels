@@ -133,6 +133,46 @@ document.getElementById('app').addEventListener('load',function(){
     field.addEventListener('change',async e=>{if(e.isTrusted)omtCoords[id]=null;await setRouteDistance();});
     field.addEventListener('blur',async()=>{if(field.value.trim()&&!omtCoords[id])await setRouteDistance();});
    });
+   // Live address autocomplete for Pickup and Drop fields (search while typing).
+   if(!d.getElementById('omtAddressSuggestStyle')){
+    const css=d.createElement('style');css.id='omtAddressSuggestStyle';
+    css.textContent='.omt-address-suggestions{position:relative;z-index:10000;background:#fff;border:1px solid #c9a24a;border-radius:8px;box-shadow:0 5px 16px #0002;margin:-6px 0 10px;max-height:220px;overflow:auto}.omt-address-suggestions button{display:block;width:100%;text-align:left;padding:11px 12px;border:0;border-bottom:1px solid #eee;background:#fff;color:#321;font-size:14px;line-height:1.4}.omt-address-suggestions button:active{background:#fff3d5}.omt-address-suggestions:empty{display:none}';
+    d.head.appendChild(css);
+   }
+   ['pickup','drop'].forEach(id=>{
+    const field=d.getElementById(id);if(!field||field.dataset.omtAutocomplete)return;
+    field.dataset.omtAutocomplete='1';
+    const box=d.createElement('div');box.className='omt-address-suggestions';box.setAttribute('role','listbox');
+    const mapButton=d.querySelector('[data-map-for="'+id+'"]');
+    if(mapButton)mapButton.insertAdjacentElement('beforebegin',box);else field.insertAdjacentElement('afterend',box);
+    let timer=null,requestNo=0;
+    field.addEventListener('input',()=>{
+     omtCoords[id]=null;clearTimeout(timer);
+     const q=field.value.trim();box.replaceChildren();
+     if(q.length<3)return;
+     const current=++requestNo;
+     timer=setTimeout(async()=>{
+      try{
+       const response=await w.fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&countrycodes=in&q='+encodeURIComponent(q));
+       if(!response.ok)throw new Error('Address search unavailable');
+       const results=await response.json();if(current!==requestNo)return;
+       box.replaceChildren();
+       results.forEach(item=>{
+        const option=d.createElement('button');option.type='button';option.textContent=item.display_name;option.setAttribute('role','option');
+        option.addEventListener('click',async()=>{
+         field.value=item.display_name;omtCoords[id]={lat:+item.lat,lon:+item.lon};box.replaceChildren();
+         field.dispatchEvent(new w.Event('change',{bubbles:true}));
+         await setRouteDistance();
+        });
+        box.appendChild(option);
+       });
+       if(!results.length){const empty=d.createElement('div');empty.textContent='இடம் கிடைக்கவில்லை. வேறு spelling அல்லது அருகிலுள்ள landmark முயற்சிக்கவும்.';empty.style.cssText='padding:11px;font-size:13px;color:#5b1020';box.appendChild(empty);}
+      }catch(err){if(current===requestNo){box.replaceChildren();const msg=d.createElement('div');msg.textContent='Search இப்போது கிடைக்கவில்லை. மீண்டும் முயற்சிக்கவும்.';msg.style.cssText='padding:11px;font-size:13px;color:#5b1020';box.appendChild(msg);}}
+     },450);
+    });
+    field.addEventListener('keydown',e=>{if(e.key==='Escape')box.replaceChildren();});
+    d.addEventListener('click',e=>{if(e.target!==field&&!box.contains(e.target))box.replaceChildren();});
+   });
    const distanceInput=d.getElementById('distanceKm');
    const routeStatus=d.createElement('div');routeStatus.id='omtRouteDistanceStatus';routeStatus.className='small';routeStatus.style.cssText='margin:4px 0 8px;line-height:1.4;color:#5b1020;';distanceInput.insertAdjacentElement('afterend',routeStatus);
    distanceInput.addEventListener('input',()=>{if(typeof w.estimate==='function')w.estimate();});
