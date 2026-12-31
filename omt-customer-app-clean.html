@@ -36,6 +36,54 @@ document.getElementById('app').addEventListener('load',function(){
     rental.querySelector('select').addEventListener('change',()=>w.estimate());
    }
   }
+
+  if(!d.getElementById('omtMapStyle')){
+   const st=d.createElement('style');st.id='omtMapStyle';
+   st.textContent='#omtMapModal{position:fixed;inset:0;z-index:99999;background:#fff;display:none;flex-direction:column;font-family:Arial,sans-serif}#omtMapHead{background:#5b1020;color:#fff;padding:12px;display:flex;align-items:center;gap:8px}#omtMapHead strong{flex:1}#omtMapSearch{margin:10px;padding:12px;border:1px solid #c9a24a;border-radius:8px;font-size:16px}#omtMapCanvas{flex:1;min-height:220px}#omtMapFoot{padding:10px;background:#fff;box-shadow:0 -2px 8px #0002}#omtMapSelect{width:100%;padding:13px;border:0;border-radius:8px;background:#b68a27;color:#fff;font-weight:bold;font-size:16px}#omtMapClose{border:0;background:transparent;color:#fff;font-size:25px} .omt-map-btn{display:block;margin:6px 0 12px;padding:9px 12px;border:1px solid #b68a27;border-radius:7px;background:#fff8e8;color:#5b1020;font-weight:600}';
+   d.head.appendChild(st);
+   const modal=d.createElement('div');modal.id='omtMapModal';
+   modal.innerHTML='<div id="omtMapHead"><strong id="omtMapTitle">Choose location on map</strong><button id="omtMapClose" type="button" aria-label="Close">×</button></div><input id="omtMapSearch" type="search" placeholder="Search area, street or landmark"><div id="omtMapCanvas"></div><div id="omtMapFoot"><div id="omtMapAddress" style="font-size:13px;margin-bottom:8px">Move the map or tap to choose a location</div><button id="omtMapSelect" type="button">Use this location</button></div>';
+   d.body.appendChild(modal);
+   let target=null,map=null,pin=null,chosen=null,leafletLoading=null;
+   const loadLeaflet=()=>leafletLoading||(leafletLoading=new Promise((resolve,reject)=>{
+    if(w.L){resolve();return;}
+    const css=d.createElement('link');css.rel='stylesheet';css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';d.head.appendChild(css);
+    const js=d.createElement('script');js.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';js.onload=resolve;js.onerror=reject;d.head.appendChild(js);
+   }));
+   const addressFor=async(lat,lon)=>{
+    chosen={lat,lon};d.getElementById('omtMapAddress').textContent='Finding address…';
+    try{const r=await w.fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+lat+'&lon='+lon+'&zoom=18');const j=await r.json();chosen.address=j.display_name||lat.toFixed(6)+', '+lon.toFixed(6);}
+    catch(e){chosen.address=lat.toFixed(6)+', '+lon.toFixed(6);}
+    d.getElementById('omtMapAddress').textContent=chosen.address;
+   };
+   const placePin=async(lat,lon)=>{
+    if(pin)pin.setLatLng([lat,lon]);else pin=w.L.marker([lat,lon]).addTo(map);
+    await addressFor(lat,lon);
+   };
+   const openMap=async(id)=>{
+    target=d.getElementById(id);modal.style.display='flex';d.getElementById('omtMapTitle').textContent=id==='pickup'?'Choose Pickup Location':'Choose Drop Location';
+    d.getElementById('omtMapSearch').value='';d.getElementById('omtMapAddress').textContent='Move the map or tap to choose a location';
+    try{
+     await loadLeaflet();
+     if(!map){map=w.L.map(d.getElementById('omtMapCanvas')).setView([13.0827,80.2707],12);w.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);map.on('click',e=>placePin(e.latlng.lat,e.latlng.lng));}
+     setTimeout(()=>map.invalidateSize(),150);
+     if(target.value.trim()){
+      const r=await w.fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(target.value+', Chennai, India'));const a=await r.json();
+      if(a[0]){map.setView([+a[0].lat,+a[0].lon],16);await placePin(+a[0].lat,+a[0].lon);}
+     }else{map.setView([13.0827,80.2707],12);if(pin){map.removeLayer(pin);pin=null;}chosen=null;}
+    }catch(e){d.getElementById('omtMapAddress').textContent='Map load ஆகவில்லை. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.';}
+   };
+   d.getElementById('omtMapClose').onclick=()=>modal.style.display='none';
+   d.getElementById('omtMapSelect').onclick=()=>{if(!chosen||!chosen.address){d.getElementById('omtMapAddress').textContent='முதலில் Map-ல் ஒரு இடத்தைத் தேர்வு செய்யுங்கள்.';return;}target.value=chosen.address;target.dispatchEvent(new w.Event('input',{bubbles:true}));target.dispatchEvent(new w.Event('change',{bubbles:true}));modal.style.display='none';};
+   d.getElementById('omtMapSearch').addEventListener('keydown',async e=>{
+    if(e.key!=='Enter')return;e.preventDefault();const q=e.target.value.trim();if(!q)return;
+    try{const r=await w.fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&q='+encodeURIComponent(q+', Chennai, India'));const a=await r.json();if(a[0]){map.setView([+a[0].lat,+a[0].lon],16);await placePin(+a[0].lat,+a[0].lon);}else d.getElementById('omtMapAddress').textContent='இடம் கிடைக்கவில்லை. வேறு பெயரை முயற்சிக்கவும்.';}catch(e){d.getElementById('omtMapAddress').textContent='Search செய்ய முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';}
+   });
+   [['pickup','Choose Pickup on Map'],['drop','Choose Drop on Map']].forEach(([id,label])=>{
+    const field=d.getElementById(id);if(!field||d.querySelector('[data-map-for="'+id+'"]'))return;
+    const b=d.createElement('button');b.type='button';b.className='omt-map-btn';b.dataset.mapFor=id;b.textContent='📍 '+label;b.onclick=()=>openMap(id);field.insertAdjacentElement('afterend',b);
+   });
+  }
   if(!w.__omtRentalPatch){
    w.__omtRentalPatch=true;
    const patch=d.createElement('script');
