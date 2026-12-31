@@ -322,7 +322,7 @@ document.getElementById('app').addEventListener('load',function(){
      }
      if(typeof window.estimate==='function')window.estimate();
      const before={pickup:clean('pickup'),drop:clean('drop'),date:clean('date'),time:clean('time'),service:clean('type'),vehicle:value('vehicle').trim(),passengers:clean('passengers'),payment:clean('payment'),notes:clean('notes'),fare:(clean('type')==='Sedan Rental'?'₹'+({4:1200,8:2000,12:2600}[Number(value('rentalPackage'))]||0).toLocaleString('en-IN'):clean('estimate')),packageHours:value('rentalPackage')};
-     const profile=typeof readProfile==='function'?readProfile():{};
+     const profile={name:clean('omtBookingName'),phone:clean('omtBookingPhone')};
      const hours=before.service==='Sedan Rental'?Number(before.packageHours):0;
      const packageText=hours?hours+' Hours / '+(hours*10)+' KM':'';
      const lines=[
