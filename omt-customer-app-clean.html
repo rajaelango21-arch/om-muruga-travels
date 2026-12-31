@@ -106,7 +106,7 @@ document.getElementById('app').addEventListener('load',function(){
      if(!map){map=w.L.map(d.getElementById('omtMapCanvas')).setView([13.0827,80.2707],12);w.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);map.on('click',e=>placePin(e.latlng.lat,e.latlng.lng));}
      setTimeout(()=>map.invalidateSize(),150);
      if(target.value.trim()){
-      const r=await w.fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(target.value+', Chennai, India'));const a=await r.json();
+      const r=await w.fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(target.value+', India'));const a=await r.json();
       if(a[0]){map.setView([+a[0].lat,+a[0].lon],16);await placePin(+a[0].lat,+a[0].lon);}
      }else{map.setView([13.0827,80.2707],12);if(pin){map.removeLayer(pin);pin=null;}chosen=null;}
     }catch(e){d.getElementById('omtMapAddress').textContent='Map load ஆகவில்லை. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.';}
@@ -115,7 +115,7 @@ document.getElementById('app').addEventListener('load',function(){
    d.getElementById('omtMapSelect').onclick=async()=>{if(!chosen||!chosen.address){d.getElementById('omtMapAddress').textContent='முதலில் Map-ல் ஒரு இடத்தைத் தேர்வு செய்யுங்கள்.';return;}target.value=chosen.address;omtCoords[target.id]={lat:chosen.lat,lon:chosen.lon};target.dispatchEvent(new w.Event('input',{bubbles:true}));target.dispatchEvent(new w.Event('change',{bubbles:true}));modal.style.display='none';await setRouteDistance();};
    d.getElementById('omtMapSearch').addEventListener('keydown',async e=>{
     if(e.key!=='Enter')return;e.preventDefault();const q=e.target.value.trim();if(!q)return;
-    try{const r=await w.fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&q='+encodeURIComponent(q+', Chennai, India'));const a=await r.json();if(a[0]){map.setView([+a[0].lat,+a[0].lon],16);await placePin(+a[0].lat,+a[0].lon);}else d.getElementById('omtMapAddress').textContent='இடம் கிடைக்கவில்லை. வேறு பெயரை முயற்சிக்கவும்.';}catch(e){d.getElementById('omtMapAddress').textContent='Search செய்ய முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';}
+    try{const r=await w.fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&q='+encodeURIComponent(q+', India'));const a=await r.json();if(a[0]){map.setView([+a[0].lat,+a[0].lon],16);await placePin(+a[0].lat,+a[0].lon);}else d.getElementById('omtMapAddress').textContent='இடம் கிடைக்கவில்லை. வேறு பெயரை முயற்சிக்கவும்.';}catch(e){d.getElementById('omtMapAddress').textContent='Search செய்ய முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';}
    });
    ['pickup','drop'].forEach(id=>{
     const field=d.getElementById(id);
