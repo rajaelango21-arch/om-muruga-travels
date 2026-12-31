@@ -129,6 +129,40 @@ document.getElementById('app').addEventListener('load',function(){
     const field=d.getElementById(id);if(!field||d.querySelector('[data-map-for="'+id+'"]'))return;
     const b=d.createElement('button');b.type='button';b.className='omt-map-btn';b.dataset.mapFor=id;b.textContent='📍 '+label;b.onclick=()=>openMap(id);field.insertAdjacentElement('afterend',b);
    });
+   // Auto-fill the customer's current GPS position into Pickup, only when Pickup is still empty.
+   if(!w.__omtPickupGpsRequested){
+    w.__omtPickupGpsRequested=true;
+    const pickupField=d.getElementById('pickup');
+    if(pickupField&&!pickupField.value.trim()&&w.navigator&&w.navigator.geolocation){
+     const status=d.createElement('div');
+     status.id='omtGpsPickupStatus';
+     status.className='small';
+     status.style.cssText='margin:4px 0 10px;color:#5b1020;line-height:1.4;';
+     status.textContent='📍 Getting your current pickup location… Please allow location access.';
+     const mapButton=d.querySelector('[data-map-for="pickup"]');
+     if(mapButton)mapButton.insertAdjacentElement('afterend',status);
+     w.navigator.geolocation.getCurrentPosition(async pos=>{
+      if(pickupField.value.trim())return;
+      const lat=pos.coords.latitude,lon=pos.coords.longitude;
+      let address=lat.toFixed(6)+', '+lon.toFixed(6);
+      try{
+       const response=await w.fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+lat+'&lon='+lon+'&zoom=18');
+       const result=await response.json();
+       if(result&&result.display_name)address=result.display_name;
+      }catch(err){console.warn('Pickup address lookup unavailable',err);}
+      if(!pickupField.value.trim()){
+       pickupField.value=address;
+       omtCoords.pickup={lat,lon};
+       pickupField.dispatchEvent(new w.Event('input',{bubbles:true}));
+       pickupField.dispatchEvent(new w.Event('change',{bubbles:true}));
+       if(status)status.textContent='✓ Current location added as Pickup. Please check and confirm the address.';
+       await setRouteDistance();
+      }
+     },err=>{
+      if(status)status.textContent=err.code===1?'Location permission denied. Please enter Pickup manually or use “Choose Pickup on Map”.':'Current location unavailable. Please enter Pickup manually or use “Choose Pickup on Map”.';
+     },{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+    }
+   }
   }
   if(!w.__omtRentalPatch){
    w.__omtRentalPatch=true;
