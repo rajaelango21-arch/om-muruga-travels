@@ -8,82 +8,90 @@
 <style>html,body{margin:0;width:100%;height:100%;overflow:hidden}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}</style>
 </head>
 <body>
-<iframe id="app" src="omt-customer-app-approved.html" title="OM MURUGA TRAVELS Customer App"></iframe>
+<iframe id="app" src="omt-customer-app-approved.html?rentalfix=20261231b" title="OM MURUGA TRAVELS Customer App"></iframe>
 <script>
 document.getElementById('app').addEventListener('load',function(){
  try{
   const w=this.contentWindow,d=this.contentDocument;
-  const imgs=d.querySelectorAll('img.brandIcon');
-  imgs.forEach((img,i)=>{if(i>0)img.remove();});
-  if(d.querySelector('[data-rental-option]'))return;
+  d.querySelectorAll('img.brandIcon').forEach((img,i)=>{if(i>0)img.remove();});
   const categories=d.querySelector('.categories');
-  if(categories){
-   const b=d.createElement('button');b.setAttribute('data-rental-option','1');b.innerHTML='🕒<span>Sedan Rental</span>';
-   b.addEventListener('click',()=>w.startBooking('Sedan Rental'));categories.appendChild(b);
+  if(categories&&!d.querySelector('[data-rental-option]')){
+   const b=d.createElement('button');
+   b.type='button';b.setAttribute('data-rental-option','1');
+   b.innerHTML='🕒<span>Sedan Rental</span>';
+   b.style.cssText='display:block;visibility:visible;opacity:1;';
+   b.addEventListener('click',()=>w.startBooking('Sedan Rental'));
+   categories.appendChild(b);
   }
   const type=d.getElementById('type');
-  if(type&&!Array.from(type.options).some(o=>o.value==='Sedan Rental'))type.add(new w.Option('Sedan Rental','Sedan Rental'));
-  const distance=d.getElementById('distanceField');
-  if(distance){
-   const rental=d.createElement('div');rental.id='rentalPackageField';rental.style.display='none';
-   rental.innerHTML='<label>Rental Package</label><select id="rentalPackage"><option value="4">4 Hours / 40 KM — ₹1,200</option><option value="8">8 Hours / 80 KM — ₹2,000</option><option value="12">12 Hours / 120 KM — ₹2,600</option></select><p class="small">Extra KM: ₹13 · Extra Hour: ₹200</p>';
-   distance.insertAdjacentElement('afterend',rental);
-   rental.querySelector('select').addEventListener('change',()=>w.estimate());
+  if(type&&!Array.from(type.options).some(o=>o.value==='Sedan Rental')){
+   type.add(new w.Option('Sedan Rental','Sedan Rental'));
   }
-  const patch=d.createElement('script');
-  patch.textContent=`(function(){
-   const originalUpdate=window.updateFareFields;
-   window.updateFareFields=function(){
-    const isRental=document.getElementById('type').value==='Sedan Rental';
-    const vehicle=document.getElementById('vehicle');
-    if(isRental){
-     vehicle.selectedIndex=0;vehicle.disabled=true;
-     document.getElementById('tempoFareFields').style.display='none';
-     document.getElementById('localPackageField').style.display='none';
-     document.getElementById('distanceField').style.display='none';
-     document.getElementById('rentalPackageField').style.display='block';
-     window.updateVehiclePreview();
-     calculatedFare=null;
-     document.getElementById('estimate').textContent='Not calculated';
-     return;
-    }
-    vehicle.disabled=false;
-    document.getElementById('rentalPackageField').style.display='none';
-    originalUpdate();
-   };
-   const originalEstimate=window.estimate;
-   window.estimate=function(){
-    if(document.getElementById('type').value==='Sedan Rental'){
-     const hours=Number(document.getElementById('rentalPackage').value);
-     calculatedFare=hours===4?1200:hours===8?2000:2600;
-     document.getElementById('estimate').textContent='Swift Dzire Sedan Rental · '+hours+' Hours / '+(hours*10)+' KM: ₹'+calculatedFare.toLocaleString('en-IN')+' (Extra KM ₹13 · Extra Hour ₹200)';
-     return;
-    }
-    originalEstimate();
-   };
-   const originalSubmit=window.submitBooking;
-   window.submitBooking=async function(){
-    if(document.getElementById('type').value!=='Sedan Rental')return originalSubmit();
-    const notes=document.getElementById('notes'),previous=notes.value;
-    const hours=Number(document.getElementById('rentalPackage').value);
-    const detail='Rental Package: '+hours+' Hours / '+(hours*10)+' KM; Extra KM ₹13; Extra Hour ₹200';
-    notes.value=previous?(previous+' | '+detail):detail;
-    try{return await originalSubmit();}finally{notes.value=previous;}
-   };
-   const nativeFetch=window.fetch.bind(window);
-   window.fetch=function(input,init){
-    try{
-     const url=typeof input==='string'?input:input.url;
-     if(url.includes('/rest/v1/bookings')&&init&&init.body){
-      const payload=JSON.parse(init.body);
-      if(payload.service==='Sedan Rental'){payload.trip_type='rental';init={...init,body:JSON.stringify(payload)};}
+  if(!d.getElementById('rentalPackageField')){
+   const distance=d.getElementById('distanceField');
+   if(distance){
+    const rental=d.createElement('div');rental.id='rentalPackageField';rental.style.display='none';
+    rental.innerHTML='<label>Rental Package</label><select id="rentalPackage"><option value="4">4 Hours / 40 KM — ₹1,200</option><option value="8">8 Hours / 80 KM — ₹2,000</option><option value="12">12 Hours / 120 KM — ₹2,600</option></select><p class="small">Extra KM: ₹13 · Extra Hour: ₹200</p>';
+    distance.insertAdjacentElement('afterend',rental);
+    rental.querySelector('select').addEventListener('change',()=>w.estimate());
+   }
+  }
+  if(!w.__omtRentalPatch){
+   w.__omtRentalPatch=true;
+   const patch=d.createElement('script');
+   patch.textContent=`(function(){
+    const originalUpdate=window.updateFareFields;
+    window.updateFareFields=function(){
+     const isRental=document.getElementById('type').value==='Sedan Rental';
+     const vehicle=document.getElementById('vehicle');
+     if(isRental){
+      vehicle.selectedIndex=0;vehicle.disabled=true;
+      document.getElementById('tempoFareFields').style.display='none';
+      document.getElementById('localPackageField').style.display='none';
+      document.getElementById('distanceField').style.display='none';
+      document.getElementById('rentalPackageField').style.display='block';
+      window.updateVehiclePreview();
+      calculatedFare=null;
+      document.getElementById('estimate').textContent='Not calculated';
+      return;
      }
-    }catch(e){}
-    return nativeFetch(input,init);
-   };
-  })();`;
-  d.body.appendChild(patch);
- }catch(e){console.error('App setup:',e);}
+     vehicle.disabled=false;
+     document.getElementById('rentalPackageField').style.display='none';
+     originalUpdate();
+    };
+    const originalEstimate=window.estimate;
+    window.estimate=function(){
+     if(document.getElementById('type').value==='Sedan Rental'){
+      const hours=Number(document.getElementById('rentalPackage').value);
+      calculatedFare=hours===4?1200:hours===8?2000:2600;
+      document.getElementById('estimate').textContent='Swift Dzire Sedan Rental · '+hours+' Hours / '+(hours*10)+' KM: ₹'+calculatedFare.toLocaleString('en-IN')+' (Extra KM ₹13 · Extra Hour ₹200)';
+      return;
+     }
+     originalEstimate();
+    };
+    const originalSubmit=window.submitBooking;
+    window.submitBooking=async function(){
+     if(document.getElementById('type').value!=='Sedan Rental')return originalSubmit();
+     const notes=document.getElementById('notes'),previous=notes.value;
+     const hours=Number(document.getElementById('rentalPackage').value);
+     notes.value=(previous?previous+' | ':'')+'Rental Package: '+hours+' Hours / '+(hours*10)+' KM; Extra KM ₹13; Extra Hour ₹200';
+     try{return await originalSubmit();}finally{notes.value=previous;}
+    };
+    const nativeFetch=window.fetch.bind(window);
+    window.fetch=function(input,init){
+     try{
+      const url=typeof input==='string'?input:input.url;
+      if(url.includes('/rest/v1/bookings')&&init&&init.body){
+       const payload=JSON.parse(init.body);
+       if(payload.service==='Sedan Rental'){payload.trip_type='rental';init={...init,body:JSON.stringify(payload)};}
+      }
+     }catch(e){}
+     return nativeFetch(input,init);
+    };
+   })();`;
+   d.body.appendChild(patch);
+  }
+ }catch(e){console.error('OMT Rental setup failed:',e);}
 });
 </script>
 </body>
