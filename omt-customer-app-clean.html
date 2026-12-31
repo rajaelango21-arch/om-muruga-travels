@@ -153,9 +153,23 @@ document.getElementById('app').addEventListener('load',function(){
      const current=++requestNo;
      timer=setTimeout(async()=>{
       try{
-       const response=await w.fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&countrycodes=in&q='+encodeURIComponent(q));
-       if(!response.ok)throw new Error('Address search unavailable');
-       const results=await response.json();if(current!==requestNo)return;
+       const searchAddress=async term=>{
+        const response=await w.fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=8&countrycodes=in&q='+encodeURIComponent(term));
+        if(!response.ok)throw new Error('Address search unavailable');
+        return await response.json();
+       };
+       let results=await searchAddress(q);if(current!==requestNo)return;
+       const specificWords=q.toLowerCase().split(/[ ,]+/).filter(x=>x.length>2&&!['trichy','tiruchirappalli','tamil','nadu','india'].includes(x));
+       if(specificWords.length && !results.some(item=>specificWords.every(word=>(item.display_name||'').toLowerCase().includes(word)))){
+        const extra=await searchAddress(specificWords.join(' ') + ', Palakarai, Tiruchirappalli, Tamil Nadu, India');
+        if(current!==requestNo)return;
+        const seen=new Set(results.map(item=>item.place_id));
+        results=extra.filter(item=>!seen.has(item.place_id)).concat(results);
+       }
+       if(specificWords.length){
+        const matching=results.filter(item=>specificWords.every(word=>(item.display_name||'').toLowerCase().includes(word)));
+        if(matching.length)results=matching;
+       }
        box.replaceChildren();
        results.forEach(item=>{
         const option=d.createElement('button');option.type='button';option.textContent=item.display_name;option.setAttribute('role','option');
