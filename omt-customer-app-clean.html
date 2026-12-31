@@ -383,7 +383,7 @@ document.getElementById('app').addEventListener('load',function(){
        'Drop Map: https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(before.drop),
        'Route Map: https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(before.pickup)+'&destination='+encodeURIComponent(before.drop),
        'Travel Date: '+before.date,
-       'Pickup Time: '+before.time,
+       'Pickup Time: '+(function(t){const p=t.split(':');const h=Number(p[0]);const m=p[1]||'00';return (h%12||12)+':'+m+' '+(h>=12?'PM':'AM');})(before.time),
        'Vehicle: '+before.vehicle,
        packageText?'Rental Package: '+packageText:'',
        'Passengers: '+before.passengers,
