@@ -56,6 +56,24 @@ document.getElementById('app').addEventListener('load',function(){
     catch(e){chosen.address=lat.toFixed(6)+', '+lon.toFixed(6);}
     d.getElementById('omtMapAddress').textContent=chosen.address;
    };
+   const omtCoords={pickup:null,drop:null};
+   const setRouteDistance=async()=>{
+    try{
+     let a=omtCoords.pickup,b=omtCoords.drop;
+     const geocode=async(q)=>{
+      const r=await w.fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(q+', India'));
+      const x=await r.json();return x[0]?{lat:+x[0].lat,lon:+x[0].lon}:null;
+     };
+     if(!a&&d.getElementById('pickup').value.trim())a=await geocode(d.getElementById('pickup').value.trim());
+     if(!b&&d.getElementById('drop').value.trim())b=await geocode(d.getElementById('drop').value.trim());
+     if(!a||!b)return;
+     const r=await w.fetch('https://router.project-osrm.org/route/v1/driving/'+a.lon+','+a.lat+';'+b.lon+','+b.lat+'?overview=false');
+     const j=await r.json();if(!j.routes||!j.routes[0])return;
+     const km=Math.max(1,Math.round(j.routes[0].distance/1000));
+     d.getElementById('distanceKm').value=km;
+     if(typeof w.estimate==='function')w.estimate();
+    }catch(e){console.warn('OMT route distance unavailable',e);}
+   };
    const placePin=async(lat,lon)=>{
     if(pin)pin.setLatLng([lat,lon]);else pin=w.L.marker([lat,lon]).addTo(map);
     await addressFor(lat,lon);
@@ -74,11 +92,19 @@ document.getElementById('app').addEventListener('load',function(){
     }catch(e){d.getElementById('omtMapAddress').textContent='Map load ஆகவில்லை. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.';}
    };
    d.getElementById('omtMapClose').onclick=()=>modal.style.display='none';
-   d.getElementById('omtMapSelect').onclick=()=>{if(!chosen||!chosen.address){d.getElementById('omtMapAddress').textContent='முதலில் Map-ல் ஒரு இடத்தைத் தேர்வு செய்யுங்கள்.';return;}target.value=chosen.address;target.dispatchEvent(new w.Event('input',{bubbles:true}));target.dispatchEvent(new w.Event('change',{bubbles:true}));modal.style.display='none';};
+   d.getElementById('omtMapSelect').onclick=async()=>{if(!chosen||!chosen.address){d.getElementById('omtMapAddress').textContent='முதலில் Map-ல் ஒரு இடத்தைத் தேர்வு செய்யுங்கள்.';return;}target.value=chosen.address;omtCoords[target.id]={lat:chosen.lat,lon:chosen.lon};target.dispatchEvent(new w.Event('input',{bubbles:true}));target.dispatchEvent(new w.Event('change',{bubbles:true}));modal.style.display='none';await setRouteDistance();};
    d.getElementById('omtMapSearch').addEventListener('keydown',async e=>{
     if(e.key!=='Enter')return;e.preventDefault();const q=e.target.value.trim();if(!q)return;
     try{const r=await w.fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&q='+encodeURIComponent(q+', Chennai, India'));const a=await r.json();if(a[0]){map.setView([+a[0].lat,+a[0].lon],16);await placePin(+a[0].lat,+a[0].lon);}else d.getElementById('omtMapAddress').textContent='இடம் கிடைக்கவில்லை. வேறு பெயரை முயற்சிக்கவும்.';}catch(e){d.getElementById('omtMapAddress').textContent='Search செய்ய முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';}
    });
+   ['pickup','drop'].forEach(id=>{
+    const field=d.getElementById(id);
+    field.addEventListener('change',async()=>{omtCoords[id]=null;await setRouteDistance();});
+    field.addEventListener('blur',async()=>{if(field.value.trim()){omtCoords[id]=null;await setRouteDistance();}});
+   });
+   const distanceInput=d.getElementById('distanceKm');
+   distanceInput.addEventListener('input',()=>{if(typeof w.estimate==='function')w.estimate();});
+   ['type','vehicle','tempoType','localPackage'].forEach(id=>d.getElementById(id)?.addEventListener('change',()=>{setTimeout(()=>{if(typeof w.estimate==='function')w.estimate();},50);}));
    [['pickup','Choose Pickup on Map'],['drop','Choose Drop on Map']].forEach(([id,label])=>{
     const field=d.getElementById(id);if(!field||d.querySelector('[data-map-for="'+id+'"]'))return;
     const b=d.createElement('button');b.type='button';b.className='omt-map-btn';b.dataset.mapFor=id;b.textContent='📍 '+label;b.onclick=()=>openMap(id);field.insertAdjacentElement('afterend',b);
