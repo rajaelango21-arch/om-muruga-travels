@@ -96,9 +96,6 @@ document.getElementById('app').addEventListener('load',function(){
      const value=id=>document.getElementById(id)?.value||'';
      const before={pickup:value('pickup'),drop:value('drop'),date:value('date'),time:value('time'),service:value('type'),vehicle:value('vehicle'),passengers:value('passengers'),payment:value('payment'),notes:value('notes'),fare:value('estimate'),packageHours:value('rentalPackage')};
      const profile=typeof readProfile==='function'?readProfile():{};
-     await submit();
-     const msg=document.getElementById('bookingMessage');
-     if(!msg || !msg.textContent.includes('Your booking request has been sent successfully'))return;
      const hours=before.service==='Sedan Rental'?Number(before.packageHours):0;
      const packageText=hours?hours+' Hours / '+(hours*10)+' KM':'';
      const lines=[
@@ -118,7 +115,20 @@ document.getElementById('app').addEventListener('load',function(){
       'Additional Notes: '+before.notes
      ].filter(Boolean);
      const url='https://wa.me/919159703458?text='+encodeURIComponent(lines.join('\\n'));
-     window.location.href=url;
+     const waTab=window.open('about:blank','_blank');
+     try{
+      await submit();
+      const msg=document.getElementById('bookingMessage');
+      if(!msg || !msg.textContent.includes('Your booking request has been sent successfully')){
+       if(waTab)waTab.close();
+       return;
+      }
+      if(waTab)waTab.location.href=url;
+      else alert('Booking saved. Browser blocked the WhatsApp tab. Please allow pop-ups for this app and try again.');
+     }catch(error){
+      if(waTab)waTab.close();
+      throw error;
+     }
     };
    })();`;
    d.body.appendChild(whatsappPatch);
