@@ -13,6 +13,16 @@
 document.getElementById('app').addEventListener('load',function(){
  try{
   const w=this.contentWindow,d=this.contentDocument;
+  // Current fleet: Swift Dzire only. Keep other vehicle options hidden until the owner adds them later.
+  const fleetStyle=d.createElement('style');
+  fleetStyle.id='omtSwiftOnlyFleet';
+  fleetStyle.textContent='.vehicleGrid .vehicleCard:not(:first-child){display:none!important}.vehicleGrid{grid-template-columns:1fr!important;max-width:190px;margin:0 auto}';
+  if(!d.getElementById('omtSwiftOnlyFleet'))d.head.appendChild(fleetStyle);
+  const vehicleSelect=d.getElementById('vehicle');
+  if(vehicleSelect){while(vehicleSelect.options.length>1)vehicleSelect.remove(1);vehicleSelect.selectedIndex=0;vehicleSelect.disabled=true;}
+  const tripTypeSelect=d.getElementById('type');
+  if(tripTypeSelect){Array.from(tripTypeSelect.options).forEach(o=>{if(o.textContent.toLowerCase().includes('tempo traveller'))o.remove();});}
+  d.querySelectorAll('.categories button').forEach(b=>{if(b.textContent.toLowerCase().includes('tempo traveller'))b.remove();});
   d.querySelectorAll('img.brandIcon').forEach((img,i)=>{if(i>0)img.remove();});
   const categories=d.querySelector('.categories');
   if(categories&&!d.querySelector('[data-rental-option]')){
