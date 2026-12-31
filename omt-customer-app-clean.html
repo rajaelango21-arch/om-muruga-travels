@@ -94,7 +94,7 @@ document.getElementById('app').addEventListener('load',function(){
     const submit=window.submitBooking;
     window.submitBooking=async function(){
      const value=id=>document.getElementById(id)?.value||'';
-     const before={pickup:value('pickup'),drop:value('drop'),date:value('date'),time:value('time'),service:value('type'),vehicle:value('vehicle'),passengers:value('passengers'),payment:value('payment'),notes:value('notes'),fare:value('estimate'),packageHours:value('rentalPackage')};
+     const before={pickup:value('pickup'),drop:value('drop'),date:value('date'),time:value('time'),service:value('type'),vehicle:value('vehicle'),passengers:value('passengers'),payment:value('payment'),notes:value('notes'),fare:(value('type')==='Sedan Rental'?'₹'+({4:1200,8:2000,12:2600}[Number(value('rentalPackage'))]||0).toLocaleString('en-IN'):value('estimate')),packageHours:value('rentalPackage')};
      const profile=typeof readProfile==='function'?readProfile():{};
      const hours=before.service==='Sedan Rental'?Number(before.packageHours):0;
      const packageText=hours?hours+' Hours / '+(hours*10)+' KM':'';
