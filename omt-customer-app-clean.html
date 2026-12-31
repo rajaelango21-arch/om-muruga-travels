@@ -13,6 +13,16 @@
 document.getElementById('app').addEventListener('load',function(){
  try{
   const w=this.contentWindow,d=this.contentDocument;
+  // Show the approved state-wise additional charge note without changing the app's layout or booking flow.
+  const farePanel=Array.from(d.querySelectorAll('.panel')).find(el=>el.textContent.toLowerCase().includes('fare estimate'));
+  if(farePanel&&!d.getElementById('omtStateChargeNote')){
+   const note=d.createElement('p');
+   note.id='omtStateChargeNote';
+   note.className='small';
+   note.style.cssText='margin:10px 0 0;padding:10px;border-top:1px solid #d8c28a;line-height:1.55;color:#5b1020;';
+   note.textContent='Additional Charges: Tamil Nadu trips — Toll and Parking extra. Other State trips — Toll, Parking and State Permit extra.';
+   farePanel.appendChild(note);
+  }
   // Current fleet: Swift Dzire only. Keep other vehicle options hidden until the owner adds them later.
   const fleetStyle=d.createElement('style');
   fleetStyle.id='omtSwiftOnlyFleet';
