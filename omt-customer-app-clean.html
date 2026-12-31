@@ -13,6 +13,28 @@
 document.getElementById('app').addEventListener('load',function(){
  try{
   const w=this.contentWindow,d=this.contentDocument;
+  // Collect customer name and mobile directly on the booking screen; Account is no longer required.
+  if(!d.getElementById('omtBookingCustomerDetails')){
+   const bookingButton=d.getElementById('submitBookingButton');
+   if(bookingButton){
+    const details=d.createElement('div');details.id='omtBookingCustomerDetails';details.className='panel';
+    details.innerHTML='<b>Customer Details</b><label for="omtBookingName">Customer Name</label><input id="omtBookingName" placeholder="Enter your name" autocomplete="name"><label for="omtBookingPhone">Mobile Number</label><input id="omtBookingPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number" autocomplete="tel">';
+    bookingButton.insertAdjacentElement('beforebegin',details);
+   }
+  }
+  if(!w.omtDirectBookingDetailsEnabled){
+   const originalSubmit=w.submitBooking;
+   w.submitBooking=function(){
+    const name=d.getElementById('omtBookingName')?.value.trim()||'';
+    const phone=d.getElementById('omtBookingPhone')?.value.trim()||'';
+    const msg=d.getElementById('bookingMessage');
+    if(!name){if(msg)msg.textContent='Please enter your name.';d.getElementById('omtBookingName')?.focus();return;}
+    if(!/^[0-9]{10}$/.test(phone)){if(msg)msg.textContent='Please enter a valid 10-digit mobile number.';d.getElementById('omtBookingPhone')?.focus();return;}
+    try{w.localStorage.setItem('omt_customer_profile_v1',JSON.stringify({name:name,phone:phone,email:''}));}catch(e){}
+    return originalSubmit.apply(this,arguments);
+   };
+   w.omtDirectBookingDetailsEnabled=true;
+  }
   // Show the approved state-wise additional charge note without changing the app's layout or booking flow.
   const farePanel=Array.from(d.querySelectorAll('.panel')).find(el=>el.textContent.toLowerCase().includes('fare estimate'));
   if(farePanel&&!d.getElementById('omtStateChargeNote')){
