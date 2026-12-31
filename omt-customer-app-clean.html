@@ -307,6 +307,31 @@ document.getElementById('app').addEventListener('load',function(){
    d.body.appendChild(patch);
    const whatsappPatch=d.createElement('script');
    whatsappPatch.textContent=`(function(){
+    const nativeFetch=window.fetch.bind(window);
+    window.fetch=async function(input,init){
+     const url=typeof input==='string'?input:(input&&input.url)||'';
+     if(url.includes('/rest/v1/bookings')&&init&&init.method==='POST'){
+      const headers=new Headers(init.headers||{});
+      headers.set('Prefer','return=representation');
+      init={...init,headers};
+      const response=await nativeFetch(input,init);
+      if(response.ok){
+       try{
+        const rows=await response.clone().json();
+        const row=Array.isArray(rows)?rows[0]:rows;
+        if(row){
+         window.localStorage.setItem('omt_last_booking_result_v1',JSON.stringify({
+          booking_id:row.booking_id||row.id||'',
+          id:row.id||null,
+          estimated_fare:row.estimated_fare??null
+         }));
+        }
+       }catch(e){console.warn('Could not read saved booking details',e);}
+      }
+      return response;
+     }
+     return nativeFetch(input,init);
+    };
     const submit=window.submitBooking;
     window.submitBooking=async function(){
      const value=id=>document.getElementById(id)?.value||'';
@@ -324,9 +349,14 @@ document.getElementById('app').addEventListener('load',function(){
      const before={pickup:clean('pickup'),drop:clean('drop'),date:clean('date'),time:clean('time'),service:clean('type'),vehicle:value('vehicle').trim(),passengers:clean('passengers'),payment:clean('payment'),notes:clean('notes'),fare:(clean('type')==='Sedan Rental'?'₹'+({4:1200,8:2000,12:2600}[Number(value('rentalPackage'))]||0).toLocaleString('en-IN'):clean('estimate')),packageHours:value('rentalPackage')};
      const profile={name:clean('omtBookingName'),phone:clean('omtBookingPhone')};
      const hours=before.service==='Sedan Rental'?Number(before.packageHours):0;
+     let savedBooking={};
+     try{savedBooking=JSON.parse(window.localStorage.getItem('omt_last_booking_result_v1')||'{}');}catch(e){}
+     const bookingId=savedBooking.booking_id||savedBooking.id||'';
+     const fareText=(savedBooking.estimated_fare!==undefined&&savedBooking.estimated_fare!==null)?'₹'+Number(savedBooking.estimated_fare).toLocaleString('en-IN'):(before.fare||'Not calculated');
      const packageText=hours?hours+' Hours / '+(hours*10)+' KM':'';
      const lines=[
       '*OM MURUGA TRAVELS – NEW BOOKING*',
+      'Booking ID: '+(bookingId||'Not returned by database'),
       'Customer Name: '+(profile.name||''),
       'Mobile: '+(profile.phone||''),
       'Trip Type: '+before.service,
@@ -341,7 +371,7 @@ document.getElementById('app').addEventListener('load',function(){
       packageText?'Rental Package: '+packageText:'',
       'Passengers: '+before.passengers,
       'Payment Method: '+before.payment,
-      'Fare Estimate: '+(before.fare||'Not calculated'),
+      'Fare Estimate: '+fareText,
       'Additional Notes: '+before.notes
      ].filter(Boolean);
      const url='https://api.whatsapp.com/send?phone=919159703458&text='+encodeURIComponent(lines.join('\\n'));
