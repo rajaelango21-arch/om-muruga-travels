@@ -8,7 +8,7 @@
 <style>html,body{margin:0;width:100%;height:100%;overflow:hidden}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}</style>
 </head>
 <body>
-<iframe id="app" src="omt-customer-app-approved.html?rentalfix=20261231d" title="OM MURUGA TRAVELS Customer App"></iframe>
+<iframe id="app" src="omt-customer-app-approved.html?rentalfix=20261231e" title="OM MURUGA TRAVELS Customer App"></iframe>
 <script>
 document.getElementById('app').addEventListener('load',function(){
  try{
@@ -116,33 +116,31 @@ document.getElementById('app').addEventListener('load',function(){
     };
     const submit=window.submitBooking;
     window.submitBooking=async function(){
+     const value=id=>document.getElementById(id)?.value||'';
+     const before={pickup:value('pickup'),drop:value('drop'),date:value('date'),time:value('time'),service:value('type'),vehicle:value('vehicle'),passengers:value('passengers'),payment:value('payment'),notes:value('notes'),fare:value('estimate'),packageHours:value('rentalPackage')};
+     const profile=typeof readProfile==='function'?readProfile():{};
      window.__omtLastBookingId='';
      await submit();
      const msg=document.getElementById('bookingMessage');
      if(!msg || !msg.textContent.includes('Your booking request has been sent successfully'))return;
-     const profile=typeof readProfile==='function'?readProfile():{};
-     const value=id=>document.getElementById(id)?.value||'';
-     const service=value('type');
-     const vehicle=value('vehicle');
-     const packageHours=service==='Sedan Rental'?Number(value('rentalPackage')):0;
-     const packageText=packageHours?packageHours+' Hours / '+(packageHours*10)+' KM': '';
-     const fare=value('estimate');
+     const packageHours=before.service==='Sedan Rental'?Number(before.packageHours):0;
+     const packageText=packageHours?packageHours+' Hours / '+(packageHours*10)+' KM':'';
      const lines=[
       '*OM MURUGA TRAVELS – NEW BOOKING*',
       'Booking ID: '+(window.__omtLastBookingId||'Saved – ID not returned'),
       'Customer Name: '+(profile.name||''),
       'Mobile: '+(profile.phone||''),
-      'Trip Type: '+service,
-      'Pickup Location: '+value('pickup'),
-      'Drop Location: '+value('drop'),
-      'Travel Date: '+value('date'),
-      'Pickup Time: '+value('time'),
-      'Vehicle: '+vehicle,
+      'Trip Type: '+before.service,
+      'Pickup Location: '+before.pickup,
+      'Drop Location: '+before.drop,
+      'Travel Date: '+before.date,
+      'Pickup Time: '+before.time,
+      'Vehicle: '+before.vehicle,
       packageText?'Rental Package: '+packageText:'',
-      'Passengers: '+value('passengers'),
-      'Payment Method: '+value('payment'),
-      'Fare Estimate: '+(fare||'Not calculated'),
-      'Additional Notes: '+value('notes')
+      'Passengers: '+before.passengers,
+      'Payment Method: '+before.payment,
+      'Fare Estimate: '+(before.fare||'Not calculated'),
+      'Additional Notes: '+before.notes
      ].filter(Boolean);
      const url='https://wa.me/919159703458?text='+encodeURIComponent(lines.join('\\n'));
      window.location.href=url;
