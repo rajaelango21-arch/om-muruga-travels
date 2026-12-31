@@ -43,7 +43,7 @@ document.getElementById('app').addEventListener('load',function(){
      document.getElementById('distanceField').style.display='none';
      document.getElementById('rentalPackageField').style.display='block';
      window.updateVehiclePreview();
-     window.calculatedFare=null;
+     calculatedFare=null;
      document.getElementById('estimate').textContent='Not calculated';
      return;
     }
@@ -55,8 +55,8 @@ document.getElementById('app').addEventListener('load',function(){
    window.estimate=function(){
     if(document.getElementById('type').value==='Sedan Rental'){
      const hours=Number(document.getElementById('rentalPackage').value);
-     window.calculatedFare=hours===4?1200:hours===8?2000:2600;
-     document.getElementById('estimate').textContent='Swift Dzire Sedan Rental · '+hours+' Hours / '+(hours*10)+' KM: ₹'+window.calculatedFare.toLocaleString('en-IN')+' (Extra KM ₹13 · Extra Hour ₹200)';
+     calculatedFare=hours===4?1200:hours===8?2000:2600;
+     document.getElementById('estimate').textContent='Swift Dzire Sedan Rental · '+hours+' Hours / '+(hours*10)+' KM: ₹'+calculatedFare.toLocaleString('en-IN')+' (Extra KM ₹13 · Extra Hour ₹200)';
      return;
     }
     originalEstimate();
