@@ -313,6 +313,8 @@ document.getElementById('app').addEventListener('load',function(){
      if(url.includes('/rest/v1/bookings')&&init&&init.method==='POST'){
       const headers=new Headers(init.headers||{});
       headers.set('Prefer','return=representation');
+      // Public browser requests must use the publishable key in apikey only.
+      headers.delete('Authorization');
       init={...init,headers};
       const response=await nativeFetch(input,init);
       if(response.ok){
@@ -349,32 +351,7 @@ document.getElementById('app').addEventListener('load',function(){
      const before={pickup:clean('pickup'),drop:clean('drop'),date:clean('date'),time:clean('time'),service:clean('type'),vehicle:value('vehicle').trim(),passengers:clean('passengers'),payment:clean('payment'),notes:clean('notes'),fare:(clean('type')==='Sedan Rental'?'₹'+({4:1200,8:2000,12:2600}[Number(value('rentalPackage'))]||0).toLocaleString('en-IN'):clean('estimate')),packageHours:value('rentalPackage')};
      const profile={name:clean('omtBookingName'),phone:clean('omtBookingPhone')};
      const hours=before.service==='Sedan Rental'?Number(before.packageHours):0;
-     let savedBooking={};
-     try{savedBooking=JSON.parse(window.localStorage.getItem('omt_last_booking_result_v1')||'{}');}catch(e){}
-     const bookingId=savedBooking.booking_id||savedBooking.id||'';
-     const fareText=(savedBooking.estimated_fare!==undefined&&savedBooking.estimated_fare!==null)?'₹'+Number(savedBooking.estimated_fare).toLocaleString('en-IN'):(before.fare||'Not calculated');
      const packageText=hours?hours+' Hours / '+(hours*10)+' KM':'';
-     const lines=[
-      '*OM MURUGA TRAVELS – NEW BOOKING*',
-      'Booking ID: '+(bookingId||'Not returned by database'),
-      'Customer Name: '+(profile.name||''),
-      'Mobile: '+(profile.phone||''),
-      'Trip Type: '+before.service,
-      'Pickup Location: '+before.pickup,
-      'Drop Location: '+before.drop,
-      'Pickup Map: https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(before.pickup),
-      'Drop Map: https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(before.drop),
-      'Route Map: https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(before.pickup)+'&destination='+encodeURIComponent(before.drop),
-      'Travel Date: '+before.date,
-      'Pickup Time: '+before.time,
-      'Vehicle: '+before.vehicle,
-      packageText?'Rental Package: '+packageText:'',
-      'Passengers: '+before.passengers,
-      'Payment Method: '+before.payment,
-      'Fare Estimate: '+fareText,
-      'Additional Notes: '+before.notes
-     ].filter(Boolean);
-     const url='https://api.whatsapp.com/send?phone=919159703458&text='+encodeURIComponent(lines.join('\\n'));
      try{
       await submit();
       const msg=document.getElementById('bookingMessage');
@@ -382,6 +359,32 @@ document.getElementById('app').addEventListener('load',function(){
        if(waTab)waTab.close();
        return;
       }
+      // Read the result only after the database insert succeeds, avoiding a stale Booking ID.
+      let savedBooking={};
+      try{savedBooking=JSON.parse(window.localStorage.getItem('omt_last_booking_result_v1')||'{}');}catch(e){}
+      const bookingId=savedBooking.booking_id||savedBooking.id||'';
+      const fareText=(savedBooking.estimated_fare!==undefined&&savedBooking.estimated_fare!==null)?'₹'+Number(savedBooking.estimated_fare).toLocaleString('en-IN'):(before.fare||'Not calculated');
+      const lines=[
+       '*OM MURUGA TRAVELS – NEW BOOKING*',
+       'Booking ID: '+(bookingId||'Not returned by database'),
+       'Customer Name: '+(profile.name||''),
+       'Mobile: '+(profile.phone||''),
+       'Trip Type: '+before.service,
+       'Pickup Location: '+before.pickup,
+       'Drop Location: '+before.drop,
+       'Pickup Map: https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(before.pickup),
+       'Drop Map: https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(before.drop),
+       'Route Map: https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(before.pickup)+'&destination='+encodeURIComponent(before.drop),
+       'Travel Date: '+before.date,
+       'Pickup Time: '+before.time,
+       'Vehicle: '+before.vehicle,
+       packageText?'Rental Package: '+packageText:'',
+       'Passengers: '+before.passengers,
+       'Payment Method: '+before.payment,
+       'Fare Estimate: '+fareText,
+       'Additional Notes: '+before.notes
+      ].filter(Boolean);
+      const url='https://api.whatsapp.com/send?phone=919159703458&text='+encodeURIComponent(lines.join('\\n'));
       if(waTab)waTab.location.href=url;
       else alert('Booking saved. Browser blocked the WhatsApp tab. Please allow pop-ups for this app and try again.');
      }catch(error){
